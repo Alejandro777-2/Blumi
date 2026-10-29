@@ -11,13 +11,19 @@ Demo navegable para un pitch a ejecutivos de Diners Club. No es un producto de p
 - Un commit por fase. Antes de cada commit: `npm run build` y tests deben pasar.
 - Plan completo y fases en `PLAN_MVP_BLUMI.md`.
 
+- La app blu (home, header, tarjeta Diners, atajos, barra inferior) es una app que ya existe: se replica idéntica al HTML. Solo cambian los módulos de racha.
+
 ## Stack
-Vite + React 18 + TypeScript, Tailwind, Framer Motion, Zustand, Vitest. Sin router ni Next.js.
+Vite + React 18 + TypeScript, Framer Motion, Zustand, Vitest. Sin router ni Next.js.
+Estilos: CSS plano en `src/styles/blumi.css`, portado tal cual del prototipo (sin Tailwind) para que la home sea idéntica. Las pantallas nuevas siguen las mismas convenciones de clases.
 
 ## Tokens de marca
-navy #0E2748, cyan #3DC8FF, cyan claro #7FE5FF, cream #F5F1E8, warm glow #FFE7A8.
+Variables CSS en `:root`: navy #0E2748, cyan #3DC8FF, cyan claro #7FE5FF, cream #F5F1E8, warm glow #FFE7A8.
 Títulos: Space Grotesk Bold. Texto: Inter Regular.
 
 ## Mascota
-Blumi, llama azul con brasa-corazón. Usar `object-contain`, nunca `cover` (los PNG son anchos, 1376x768, con fondo transparente).
-Estilo unificado: 3D peludo en todas las pantallas.
+Blumi, llama azul con brasa-corazón. Usar `object-fit: contain`, nunca `cover`.
+Estilo: 3D liso. `blumi-happy.webp` (de `prototype/Blumi1VG.png`) y `blumi-ember-out.webp` (de `prototype/blumi-triste.png`, gris). Regenerar con `npm run assets`.
+
+## Pantallas
+home (blu) · streak (Mi racha) · progress (Mi progreso) · weekDone (Semana completada) · broken (Racha rota) · rewards (Recompensas) · level (Mi nivel). Navegación por `screen` en el store; panel de demo bajo el teléfono.

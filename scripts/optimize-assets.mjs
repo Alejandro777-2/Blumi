@@ -1,4 +1,4 @@
-// Trims transparent padding from the prototype PNGs and exports WebP to src/assets/blumi/.
+// Trims transparent padding from the source PNGs in prototype/ and exports WebP to src/assets/blumi/.
 // Run: npm run assets
 import sharp from 'sharp'
 import { mkdir, stat } from 'node:fs/promises'
@@ -7,11 +7,8 @@ const SRC = 'prototype'
 const OUT = 'src/assets/blumi'
 
 const assets = {
-  'RachaEncendida3D.png': 'blumi-happy',
-  'RachaApagada3D.png': 'blumi-ember-out',
-  'Blumi1VG.png': 'blumi-smooth-happy', // legacy smooth style, kept only for reference
-  'RachaEncendida.png': 'blumi-happy-2d',
-  'RachaApagada.png': 'blumi-ember-out-2d',
+  'Blumi1VG.png': 'blumi-happy',
+  'blumi-triste.png': 'blumi-ember-out',
 }
 
 await mkdir(OUT, { recursive: true })
