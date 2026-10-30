@@ -6,6 +6,18 @@ import { MERCHANTS, SEED } from '../lib/mockData'
 import { formatPoints } from '../lib/dates'
 
 export type Screen = 'home' | 'streak' | 'progress' | 'weekDone' | 'broken' | 'rewards' | 'level'
+export const SCREEN_IDS: Screen[] = ['home', 'streak', 'progress', 'weekDone', 'broken', 'rewards', 'level']
+
+// Demo panel visibility lives in sessionStorage: per tab, gone when the pitch tab closes.
+interface DemoUi { enabled: boolean; open: boolean }
+const DEMO_KEY = 'blumi-demo-ui'
+function readDemoUi(): DemoUi {
+  try {
+    return { enabled: false, open: true, ...JSON.parse(sessionStorage.getItem(DEMO_KEY) ?? '{}') }
+  } catch {
+    return { enabled: false, open: true }
+  }
+}
 
 interface BlumiStore extends engine.StreakState {
   screen: Screen
@@ -20,6 +32,8 @@ interface BlumiStore extends engine.StreakState {
   clearToast: () => void
   demoJump: (screen: Screen) => void
   reset: () => void
+  demoUi: DemoUi
+  setDemoUi: (patch: Partial<DemoUi>) => void
 }
 
 const pickStreak = (s: BlumiStore): engine.StreakState => ({
@@ -70,6 +84,17 @@ export const useBlumiStore = create<BlumiStore>()(
       },
 
       reset: () => set({ ...SEED, screen: 'home', reminderSet: false, toast: null }),
+
+      demoUi: readDemoUi(),
+      setDemoUi: (patch) => {
+        const demoUi = { ...get().demoUi, ...patch }
+        try {
+          sessionStorage.setItem(DEMO_KEY, JSON.stringify(demoUi))
+        } catch {
+          // storage blocked (private mode): keep it in memory only
+        }
+        set({ demoUi })
+      },
     }),
     {
       name: 'blumi-demo',

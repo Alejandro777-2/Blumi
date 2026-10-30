@@ -1,4 +1,4 @@
-import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/shell'
+import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { Flame } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 
@@ -13,9 +13,7 @@ export default function Progress() {
   const max = Math.max(...recent.map((h) => h.points), 1) * 1.1
 
   return (
-    <Screen id="screen-progress">
-      <ProductTopBar title="Mi progreso" back="streak" />
-
+    <Screen id="screen-progress" title="Mi progreso" back="streak">
       <div className="stage">
         <BlumiMascot mood="happy" small />
         <div className="streak-stat">

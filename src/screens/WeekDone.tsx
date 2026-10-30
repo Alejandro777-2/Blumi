@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/shell'
+import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { multiplierFor } from '../lib/rules'
 
@@ -10,9 +10,7 @@ export default function WeekDone() {
   const { weeks, lastBonus, goTo } = useBlumiStore()
 
   return (
-    <Screen id="screen-week-done">
-      <ProductTopBar title="¡Racha mantenida!" back="streak" />
-
+    <Screen id="screen-week-done" title="¡Racha mantenida!" back="streak">
       <div className="stage">
         {SPARKS.map(([left, top, size, delay], i) => (
           <motion.span key={i} className="spark" style={{ left: `${left}%`, top, width: size, height: size }}

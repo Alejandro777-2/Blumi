@@ -5,3 +5,7 @@ dist
 .vercel
 .netlify
 *.tsbuildinfo
+tests/visual/out
+test-results
+playwright-report
+qr.png

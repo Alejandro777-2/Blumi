@@ -1,4 +1,4 @@
-import { Screen, ProductTopBar } from '../components/shell'
+import { Screen } from '../components/shell'
 import { RewardIcons } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { FEATURED_REWARD, REWARDS } from '../lib/mockData'
@@ -8,11 +8,7 @@ export default function Rewards() {
   const { balance, redeem } = useBlumiStore()
 
   return (
-    <Screen id="screen-rewards">
-      <ProductTopBar title="Recompensas" back="streak">
-        <span className="pts-pill">{formatPoints(balance)} pts</span>
-      </ProductTopBar>
-
+    <Screen id="screen-rewards" title="Recompensas" back="streak" topRight={<span className="pts-pill">{formatPoints(balance)} pts</span>}>
       <div className="featured">
         <div className="eyebrow">Destacado</div>
         <h3>{FEATURED_REWARD.name}</h3>

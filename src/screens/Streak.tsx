@@ -1,4 +1,4 @@
-import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/shell'
+import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { Flame, Ring } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { WEEKLY_GOAL, multiplierFor } from '../lib/rules'
@@ -9,9 +9,7 @@ export default function Streak() {
   const left = WEEKLY_GOAL - purchases
 
   return (
-    <Screen id="screen-streak">
-      <ProductTopBar title="Mi racha" back="home" />
-
+    <Screen id="screen-streak" title="Mi racha" back="home">
       <div className="stage">
         <BlumiMascot mood="happy" />
         <button className="streak-stat" onClick={() => goTo('progress')}>

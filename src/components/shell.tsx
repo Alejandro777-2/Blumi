@@ -7,6 +7,7 @@ import { Back, Flame } from './icons'
 
 export const BLUMI_IMG = { happy, 'ember-out': emberOut }
 
+// Fake iOS status bar: only visible inside the desktop frame (hidden on real phones via CSS).
 export const StatusBar = () => (
   <div className="statusbar">
     <span>9:41</span>
@@ -14,10 +15,21 @@ export const StatusBar = () => (
   </div>
 )
 
-/** One phone screen. `product` = navy Blumi world; otherwise the white blu host. */
-export function Screen({ id, product = true, desaturate = false, children }: {
-  id: string; product?: boolean; desaturate?: boolean; children: ReactNode
+/**
+ * One phone screen: fixed header, internally scrolling body, optional footer anchored at the bottom.
+ * Product screens (navy Blumi world) pass `title` + `back`; the blu host passes its own `header`/`footer`.
+ */
+export function Screen({ id, title, back, topRight, header, footer, desaturate = false, children }: {
+  id: string
+  title?: string
+  back?: ScreenId
+  topRight?: ReactNode
+  header?: ReactNode
+  footer?: ReactNode
+  desaturate?: boolean
+  children: ReactNode
 }) {
+  const product = title !== undefined
   return (
     <motion.section
       id={id}
@@ -28,12 +40,14 @@ export function Screen({ id, product = true, desaturate = false, children }: {
       transition={{ duration: 0.25, filter: { duration: 1.2 } }}
     >
       <StatusBar />
-      {children}
+      {product ? <ProductTopBar title={title} back={back!}>{topRight}</ProductTopBar> : header}
+      <div className="screen-body">{children}</div>
+      {footer}
     </motion.section>
   )
 }
 
-export function ProductTopBar({ title, back, children }: { title: string; back: ScreenId; children?: ReactNode }) {
+function ProductTopBar({ title, back, children }: { title: string; back: ScreenId; children?: ReactNode }) {
   const goTo = useBlumiStore((s) => s.goTo)
   return (
     <div className="prod-top">
