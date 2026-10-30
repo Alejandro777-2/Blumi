@@ -23,3 +23,5 @@ Todas viven en [`src/lib/rules.ts`](src/lib/rules.ts). El motor (`src/lib/streak
 | Multiplicador | x1 semanas 0–2, x1.5 semanas 3–4, x2 desde la 5 |
 | Niveles | Chispa (0 semanas), Llama Azul (2), Fuego (12) |
 | Racha rota | Se conservan **todos** los puntos. Se reinician las semanas, el multiplicador (x1) y el nivel (Chispa) |
+| Consumos de más | El 4.º consumo suma sus puntos, pero la semana cuenta una sola vez (sin semanas ni bonos extra) |
+| App cerrada al cambiar de semana | Al abrirla (`syncWeek`), la semana vencida se cierra con los consumos que tenía: 3+ mantiene la racha, menos la rompe. Si pasaron 2+ semanas, la semana vacía intermedia rompe la racha. Los puntos nunca se pierden. Un reloj que retrocede no cambia nada |

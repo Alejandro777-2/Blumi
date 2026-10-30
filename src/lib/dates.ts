@@ -13,6 +13,12 @@ export function weekStart(now: Date): Date {
   return new Date(Date.UTC(l.getUTCFullYear(), l.getUTCMonth(), l.getUTCDate() - sinceMonday))
 }
 
+/** "2026-10-26": Monday of the week containing `now`. Sorts and compares as a string. */
+export const weekKey = (now: Date) => weekStart(now).toISOString().slice(0, 10)
+
+/** Whole weeks from one week key to another. */
+export const weeksBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / (7 * DAY_MS))
+
 /** "9–15 jun" or "29 sep–5 oct" */
 export function weekRangeLabel(now = new Date()): string {
   const start = weekStart(now)

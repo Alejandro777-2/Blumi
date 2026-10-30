@@ -32,19 +32,23 @@ interface BlumiStore extends engine.StreakState {
   clearToast: () => void
   demoJump: (screen: Screen) => void
   reset: () => void
+  syncWeek: () => void
   demoUi: DemoUi
   setDemoUi: (patch: Partial<DemoUi>) => void
 }
 
 const pickStreak = (s: BlumiStore): engine.StreakState => ({
-  weeks: s.weeks, bestStreak: s.bestStreak, purchases: s.purchases, weekPoints: s.weekPoints, balance: s.balance,
+  weekStart: s.weekStart, weeks: s.weeks, bestStreak: s.bestStreak, purchases: s.purchases, weekPoints: s.weekPoints, balance: s.balance,
   history: s.history, status: s.status, keptPoints: s.keptPoints, brokenFromWeeks: s.brokenFromWeeks, lastBonus: s.lastBonus,
 })
+
+// The demo story always starts in the current calendar week.
+const seed = () => engine.syncWeek(SEED, new Date())
 
 export const useBlumiStore = create<BlumiStore>()(
   persist(
     (set, get) => ({
-      ...SEED,
+      ...seed(),
       screen: 'home',
       reminderSet: false,
       toast: null,
@@ -52,7 +56,7 @@ export const useBlumiStore = create<BlumiStore>()(
       goTo: (screen) => set({ screen }),
 
       registerPurchase: () => {
-        const next = engine.registerPurchase(pickStreak(get()))
+        const next = engine.registerPurchase(engine.syncWeek(pickStreak(get()), new Date()))
         const merchant = MERCHANTS[Math.floor(Math.random() * MERCHANTS.length)]
         set({ ...next, screen: 'streak', toast: `Consumo en ${merchant} · ${Math.min(next.purchases, WEEKLY_GOAL)} de ${WEEKLY_GOAL}` })
       },
@@ -77,13 +81,16 @@ export const useBlumiStore = create<BlumiStore>()(
 
       // Demo panel: rebuilds the story state each screen needs, starting from the seed.
       demoJump: (screen) => {
-        if (screen === 'weekDone') return set({ ...engine.closeWeek(engine.registerPurchase(SEED)), screen })
-        if (screen === 'broken') return set({ ...engine.closeWeek(SEED), reminderSet: false, screen })
-        if (get().status === 'broken' && screen !== 'home') return set({ ...SEED, screen })
+        if (screen === 'weekDone') return set({ ...engine.closeWeek(engine.registerPurchase(seed())), screen })
+        if (screen === 'broken') return set({ ...engine.closeWeek(seed()), reminderSet: false, screen })
+        if (get().status === 'broken' && screen !== 'home') return set({ ...seed(), screen })
         set({ screen })
       },
 
-      reset: () => set({ ...SEED, screen: 'home', reminderSet: false, toast: null }),
+      reset: () => set({ ...seed(), screen: 'home', reminderSet: false, toast: null }),
+
+      // Called on startup: closes weeks that ended while the app was closed (see engine.syncWeek).
+      syncWeek: () => set(engine.syncWeek(pickStreak(get()), new Date())),
 
       demoUi: readDemoUi(),
       setDemoUi: (patch) => {
@@ -98,7 +105,7 @@ export const useBlumiStore = create<BlumiStore>()(
     }),
     {
       name: 'blumi-demo',
-      version: 1, // bump when StreakState changes shape; older saves fall back to the seed
+      version: 2, // bump when StreakState changes shape; older saves fall back to the seed
       partialize: (s) => ({ ...pickStreak(s), reminderSet: s.reminderSet }),
     },
   ),

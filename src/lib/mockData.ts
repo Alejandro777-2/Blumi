@@ -2,6 +2,7 @@ import type { StreakState } from './streakEngine'
 
 // Demo narrative: university student, 5 weeks in a row, 2 of 3 purchases this week.
 export const SEED: StreakState = {
+  weekStart: '', // set to the current week on first sync
   weeks: 5,
   bestStreak: 7,
   purchases: 2,

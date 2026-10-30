@@ -25,7 +25,8 @@ const SCREENS: Record<Screen, { label: string; Component: () => JSX.Element }> =
 /** `?demo=1` shows the demo panel on phones; `?screen=<id>` opens a screen directly (pitch links, tests). */
 export function applyUrlParams() {
   const params = new URLSearchParams(window.location.search)
-  const { setDemoUi, demoJump } = useBlumiStore.getState()
+  const { setDemoUi, demoJump, syncWeek } = useBlumiStore.getState()
+  syncWeek()
   if (params.get('demo') === '1') setDemoUi({ enabled: true })
   const screen = params.get('screen') as Screen | null
   if (screen && SCREEN_IDS.includes(screen)) demoJump(screen)
