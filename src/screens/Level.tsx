@@ -1,12 +1,12 @@
 import { Screen, ProductTopBar, BlumiMascot } from '../components/shell'
 import { Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
-import { multiplierFor } from '../lib/streakEngine'
-import { LEVELS, LEVEL_PERKS } from '../lib/mockData'
+import { LEVELS, levelIndexFor, multiplierFor } from '../lib/rules'
+import { LEVEL_PERKS } from '../lib/mockData'
 
 export default function Level() {
   const { weeks, goTo } = useBlumiStore()
-  const index = LEVELS.findLastIndex((l) => weeks >= l.minWeeks)
+  const index = levelIndexFor(weeks)
   const level = LEVELS[index]
   const next = LEVELS[index + 1]
   const pct = next ? Math.round(((weeks - level.minWeeks) / (next.minWeeks - level.minWeeks)) * 100) : 100

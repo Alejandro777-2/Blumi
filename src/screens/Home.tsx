@@ -61,7 +61,7 @@ function BlumiCard() {
   const { weeks, status, goTo } = useBlumiStore()
   const broken = status === 'broken'
   const copy = broken
-    ? { h3: 'Se apagó tu brasa', p: 'Rompiste tu racha. Un consumo y Blumi vuelve a encenderse.' }
+    ? { h3: 'Se apagó tu brasa', p: 'Tus puntos siguen contigo. Un consumo y Blumi vuelve a encenderse.' }
     : weeks === 0
       ? { h3: 'Enciende tu racha', p: '3 consumos esta semana con tu Diners y Blumi se enciende.' }
       : { h3: 'Tu racha sigue encendida', p: `${weeks} ${weeks === 1 ? 'semana' : 'semanas seguidas'} usando tu Diners. No dejes que Blumi se apague.` }

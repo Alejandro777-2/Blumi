@@ -1,9 +1,16 @@
 import { Screen, ProductTopBar, BlumiMascot } from '../components/shell'
-import { Minus } from '../components/icons'
+import { Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
+import { LEVELS, levelIndexFor, multiplierFor } from '../lib/rules'
 
 export default function StreakBroken() {
-  const { lostPoints, reminderSet, reignite, setReminder } = useBlumiStore()
+  const { keptPoints, brokenFromWeeks, reminderSet, reignite, setReminder } = useBlumiStore()
+  const lostMultiplier = multiplierFor(brokenFromWeeks)
+  const lostLevel = levelIndexFor(brokenFromWeeks)
+  const lost = [
+    lostMultiplier > multiplierFor(0) && `tu multiplicador x${lostMultiplier}`,
+    lostLevel > 0 && `tu nivel ${LEVELS[lostLevel].title}`,
+  ].filter(Boolean)
 
   return (
     <Screen id="screen-broken" desaturate>
@@ -15,9 +22,13 @@ export default function StreakBroken() {
 
       <div className="rota-head">
         <h2>Se apagó tu brasa</h2>
-        <p>Rompiste la racha de esta semana. Blumi no se rinde fácil… y sabe que tú tampoco. Un consumo y la volvemos a encender.</p>
-        {lostPoints > 0 && (
-          <div className="loss-chip"><Minus />{lostPoints} puntos perdidos</div>
+        <p>
+          Esta semana no llegamos a la meta, y está bien, ñaño.{' '}
+          {lost.length > 0 ? `Lo que sí se reinició: ${lost.join(' y ')}. Los recuperas semana a semana.` : 'Solo se reinició tu contador de semanas.'}
+          {' '}Un consumo y la volvemos a encender.
+        </p>
+        {keptPoints > 0 && (
+          <div className="keep-chip"><Check />Conservas tus {keptPoints} puntos</div>
         )}
       </div>
 

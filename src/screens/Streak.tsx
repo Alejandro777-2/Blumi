@@ -1,7 +1,7 @@
 import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/shell'
 import { Flame, Ring } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
-import { WEEKLY_GOAL, multiplierFor } from '../lib/streakEngine'
+import { WEEKLY_GOAL, multiplierFor } from '../lib/rules'
 import { weekRangeLabel } from '../lib/dates'
 
 export default function Streak() {

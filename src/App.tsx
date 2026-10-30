@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Toast } from './components/shell'
 import { useBlumiStore, type Screen } from './store/useBlumiStore'
+import { LEVELS, WEEKLY_GOAL, levelIndexFor, multiplierFor } from './lib/rules'
 import Home from './screens/Home'
 import Streak from './screens/Streak'
 import Progress from './screens/Progress'
@@ -38,10 +39,13 @@ export default function App() {
 
 // Pitch helper outside the phone: jump between states and drive the streak by hand.
 function DemoPanel() {
-  const { screen, demoJump, registerPurchase, closeWeek, reset } = useBlumiStore()
+  const { screen, weeks, purchases, demoJump, registerPurchase, closeWeek, reset } = useBlumiStore()
   return (
     <div className="demo-bar">
       <div className="demo-label">Demo · toca para cambiar de pantalla</div>
+      <div className="demo-label">
+        Semana {Math.min(purchases, WEEKLY_GOAL)}/{WEEKLY_GOAL} · x{multiplierFor(weeks)} · {LEVELS[levelIndexFor(weeks)].name}
+      </div>
       <div className="demo-switch">
         {(Object.keys(SCREENS) as Screen[]).map((id) => (
           <button key={id} className={id === screen ? 'active' : ''} onClick={() => demoJump(id)}>{SCREENS[id].label}</button>

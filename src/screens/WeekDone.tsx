@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/shell'
 import { useBlumiStore } from '../store/useBlumiStore'
-import { multiplierFor } from '../lib/streakEngine'
+import { multiplierFor } from '../lib/rules'
 
 // [left%, top px, size px, delay s]
 const SPARKS = [[18, 70, 7, 0], [80, 92, 9, 0.4], [14, 200, 5, 0.8], [86, 190, 6, 0.2], [24, 300, 6, 1.1], [76, 270, 8, 0.6]]

@@ -10,6 +10,7 @@ Demo navegable para un pitch a ejecutivos de Diners Club. No es un producto de p
 - Pantalla objetivo: 390x844 (marco de iPhone en desktop, fullscreen en móvil).
 - Un commit por fase. Antes de cada commit: `npm run build` y tests deben pasar.
 - Plan completo y fases en `PLAN_MVP_BLUMI.md`.
+- Reglas de negocio (meta, puntos, multiplicadores, niveles): solo en `src/lib/rules.ts`. Romper la racha conserva los puntos; reinicia semanas, multiplicador y nivel.
 
 - La app blu (home, header, tarjeta Diners, atajos, barra inferior) es una app que ya existe: se replica idéntica al HTML. Solo cambian los módulos de racha.
 

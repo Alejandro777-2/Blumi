@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { closeWeek, multiplierFor, redeem, registerPurchase } from './streakEngine'
+import { closeWeek, redeem, reignite, registerPurchase } from './streakEngine'
+import { LEVELS, levelIndexFor, multiplierFor } from './rules'
 import { SEED } from './mockData'
 import { formatPoints, paymentDueLabel, weekRangeLabel, weekStart } from './dates'
 
@@ -12,16 +13,29 @@ describe('streakEngine', () => {
     expect(s.status).toBe('active')
   })
 
-  it('closing a week with 2/3 breaks the streak and loses pending points', () => {
-    expect(closeWeek(SEED)).toMatchObject({ status: 'broken', weeks: 0, lostPoints: 240, balance: 1240 })
+  it('breaking the streak keeps all points and resets weeks, multiplier and level', () => {
+    const s = closeWeek(SEED)
+    expect(s).toMatchObject({ status: 'broken', weeks: 0, keptPoints: 240, brokenFromWeeks: 5, balance: 1240 + 240 })
+    expect(multiplierFor(s.weeks)).toBe(1)
+    expect(LEVELS[levelIndexFor(s.weeks)].name).toBe('Chispa')
+    // What was lost is derived from the streak length before breaking
+    expect(multiplierFor(s.brokenFromWeeks)).toBe(2)
+    expect(LEVELS[levelIndexFor(s.brokenFromWeeks)].title).toBe('Llama Azul')
   })
 
-  it('a purchase after breaking relights from zero', () => {
-    expect(registerPurchase(closeWeek(SEED))).toMatchObject({ status: 'active', weeks: 0, purchases: 1, weekPoints: 60 })
+  it('a purchase after breaking relights from zero without touching the balance', () => {
+    const s = registerPurchase(closeWeek(SEED))
+    expect(s).toMatchObject({ status: 'active', weeks: 0, purchases: 1, weekPoints: 60, balance: 1480 })
   })
 
-  it('multiplier tiers and redeem', () => {
+  it('"Encender de nuevo" after breaking', () => {
+    const s = reignite(closeWeek(SEED))
+    expect(s).toMatchObject({ status: 'active', weeks: 0, purchases: 0, balance: 1480, keptPoints: 0 })
+  })
+
+  it('multiplier tiers, levels and redeem', () => {
     expect([0, 2, 3, 4, 5, 9].map(multiplierFor)).toEqual([1, 1, 1.5, 1.5, 2, 2])
+    expect([0, 1, 2, 11, 12, 30].map((w) => LEVELS[levelIndexFor(w)].name)).toEqual(['Chispa', 'Chispa', 'Llama', 'Llama', 'Fuego', 'Fuego'])
     expect(redeem(SEED, 2000)).toBeNull()
     expect(redeem(SEED, 400)?.balance).toBe(840)
   })

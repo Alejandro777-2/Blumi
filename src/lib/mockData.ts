@@ -15,7 +15,8 @@ export const SEED: StreakState = {
     { week: 5, points: 240 },
   ],
   status: 'active',
-  lostPoints: 0,
+  keptPoints: 0,
+  brokenFromWeeks: 0,
   lastBonus: 0,
 }
 
@@ -32,15 +33,6 @@ export const REWARDS: { name: string; partner: string; cost: number; icon: Rewar
   { name: 'Recarga de saldo', partner: 'Operadora', cost: 300, icon: 'phone' },
   { name: 'Combo snack', partner: 'Cafetería U', cost: 350, icon: 'bag' },
   { name: 'Descuento Deuna', partner: 'Pagos', cost: 250, icon: 'tag' },
-]
-
-// Levels by completed weeks in the streak.
-export const LEVELS = [
-  { name: 'Chispa', title: 'Chispa', minWeeks: 0 },
-  { name: 'Brasa', title: 'Brasa', minWeeks: 1 },
-  { name: 'Llama', title: 'Llama Azul', minWeeks: 2 },
-  { name: 'Fogata', title: 'Fogata', minWeeks: 7 },
-  { name: 'Incendio', title: 'Incendio', minWeeks: 12 },
 ]
 
 export const LEVEL_PERKS = ['Acceso a los retos premium del mes', 'Recompensas exclusivas de aliados']

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
+import { WEEKLY_GOAL } from '../lib/rules'
 import { MERCHANTS, SEED } from '../lib/mockData'
 import { formatPoints } from '../lib/dates'
 
@@ -23,7 +24,7 @@ interface BlumiStore extends engine.StreakState {
 
 const pickStreak = (s: BlumiStore): engine.StreakState => ({
   weeks: s.weeks, bestStreak: s.bestStreak, purchases: s.purchases, weekPoints: s.weekPoints, balance: s.balance,
-  history: s.history, status: s.status, lostPoints: s.lostPoints, lastBonus: s.lastBonus,
+  history: s.history, status: s.status, keptPoints: s.keptPoints, brokenFromWeeks: s.brokenFromWeeks, lastBonus: s.lastBonus,
 })
 
 export const useBlumiStore = create<BlumiStore>()(
@@ -39,7 +40,7 @@ export const useBlumiStore = create<BlumiStore>()(
       registerPurchase: () => {
         const next = engine.registerPurchase(pickStreak(get()))
         const merchant = MERCHANTS[Math.floor(Math.random() * MERCHANTS.length)]
-        set({ ...next, screen: 'streak', toast: `Consumo en ${merchant} · ${Math.min(next.purchases, engine.WEEKLY_GOAL)} de ${engine.WEEKLY_GOAL}` })
+        set({ ...next, screen: 'streak', toast: `Consumo en ${merchant} · ${Math.min(next.purchases, WEEKLY_GOAL)} de ${WEEKLY_GOAL}` })
       },
 
       closeWeek: () => {
@@ -72,6 +73,7 @@ export const useBlumiStore = create<BlumiStore>()(
     }),
     {
       name: 'blumi-demo',
+      version: 1, // bump when StreakState changes shape; older saves fall back to the seed
       partialize: (s) => ({ ...pickStreak(s), reminderSet: s.reminderSet }),
     },
   ),

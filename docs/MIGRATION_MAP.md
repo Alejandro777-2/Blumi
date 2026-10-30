@@ -29,15 +29,16 @@ CSS is ported verbatim into `src/styles/blumi.css` (same class names), so markup
 | Mi racha | `#screen-racha` (HTML) | `screens/Streak` | Weeks, 3-slot goal, week points, multiplier from store. Range from `weekRangeLabel()` (was "9–15 jun"). Tap the number → Progress, tap multiplier → Level, CTA → Rewards (was `alert`) |
 | Mi progreso | Reference screen (new) | `screens/Progress` | Reuses the orphan `.week/.day` CSS for S1..S6, bars from `history` |
 | Semana completada | Reference screen (new) | `screens/WeekDone` | `lastBonus`, weeks, multiplier; sparks with Framer Motion |
-| Racha rota | `#screen-rota` (HTML) | `screens/StreakBroken` | Grey Blumi (`blumi-triste`), lost points from store, animated desaturation. "Encender de nuevo" → reignite + home. "Recuérdame mañana" → toast + `reminderSet` (was `alert`) |
+| Racha rota | `#screen-rota` (HTML) | `screens/StreakBroken` | Grey Blumi (`blumi-triste`), kept points + lost multiplier/level from store, animated desaturation. "Encender de nuevo" → reignite + home. "Recuérdame mañana" → toast + `reminderSet` (was `alert`) |
 | Recompensas | Reference screen (new) | `screens/Rewards` | Balance pill, featured + 6 rewards from `mockData`; tap redeems with toast |
-| Mi nivel | Reference screen (new) | `screens/Level` | Levels Chispa → Incendio by weeks (`mockData.LEVELS`) |
+| Mi nivel | Reference screen (new) | `screens/Level` | Levels Chispa → Llama → Fuego by weeks (`rules.LEVELS`) |
 
 ## State and rules
 
 | Concern | Where |
 |---|---|
-| Streak rules (purchase, close week, reignite, redeem, multiplier) | `lib/streakEngine.ts` (pure, tested) |
+| Rule constants (goal, points, multipliers, levels) | `lib/rules.ts` |
+| Streak rules (purchase, close week, reignite, redeem) | `lib/streakEngine.ts` (pure, tested) |
 | Week/date labels in America/Guayaquil | `lib/dates.ts` (tested: Sunday 23:59, month and year change) |
 | Demo seed (5 weeks, 2/3, 240 pts, 1.240 balance, best 7) | `lib/mockData.ts` |
 | Screen, toast, reminder, persistence | `store/useBlumiStore.ts` (Zustand `persist`, screen and toast not persisted) |
