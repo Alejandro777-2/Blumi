@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:responsive": "npm run build && playwright test",
-    "assets": "node scripts/optimize-assets.mjs"
+    "assets": "node scripts/optimize-assets.mjs",
+    "qr": "node scripts/qr.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.8.0",
@@ -24,6 +25,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",

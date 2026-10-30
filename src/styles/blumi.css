@@ -1,4 +1,15 @@
 /* Ported from prototype/blumi-prototipo-v1.html. Keep the blu host screens pixel-identical. */
+
+/* Self-hosted (latin subset, variable weight) so the demo works offline. Source: Google Fonts. */
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:400 700; font-display:swap;
+  src:url('../assets/fonts/inter-latin.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Space Grotesk'; font-style:normal; font-weight:500 700; font-display:swap;
+  src:url('../assets/fonts/space-grotesk-latin.woff2') format('woff2');
+}
+
 :root{
   /* ---- Sistema visual Blumi ---- */
   --navy:    #0E2748;  /* base, autoridad, hereda Diners */
