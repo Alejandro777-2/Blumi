@@ -11,7 +11,7 @@ export default function Streak() {
   return (
     <Screen id="screen-streak" title="Mi racha" back="home">
       <div className="stage">
-        <BlumiMascot mood="happy" />
+        <BlumiMascot mood="happy" glow={left <= 0 ? 1.3 : weeks === 0 && purchases === 0 ? 0.6 : 1} />
         <button className="streak-stat" onClick={() => goTo('progress')}>
           <div className="num">{weeks}</div>
           <div className="lbl">{weeks === 1 ? 'semana en racha' : 'semanas en racha'}</div>

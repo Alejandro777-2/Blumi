@@ -240,15 +240,17 @@ input, select, textarea{ font-size:max(16px, 1em); } /* < 16px makes iOS zoom in
 .blumi-wrap.sm{ width:clamp(120px, 40.6cqi, 150px); aspect-ratio:150/170; }
 .blumi{ width:clamp(140px, 50cqi, 185px); max-width:100%; height:auto; aspect-ratio:185/230; object-fit:contain; animation: float 4.5s ease-in-out infinite; }
 .blumi-wrap.sm .blumi{ width:clamp(110px, 36.5cqi, 135px); aspect-ratio:135/160; }
-.blumi.is-lit{ filter: drop-shadow(0 14px 30px rgba(61,200,255,.45)); }
+.blumi.is-lit{ filter: drop-shadow(0 14px 30px rgba(61,200,255,calc(.45 * var(--glow, 1)))); transition: filter .8s ease; }
 .blumi.is-out{ filter: drop-shadow(0 14px 24px rgba(0,0,0,.4)); animation: float-sad 5s ease-in-out infinite; }
 
-/* halo ambiental detrás de Blumi (solo encendido) */
+/* halo ambiental detrás de Blumi (solo encendido). --glow lo pone BlumiMascot según el estado (1 = original) */
+@property --glow{ syntax:'<number>'; inherits:true; initial-value:1; }
 .halo{
   position:absolute; width:115%; aspect-ratio:1; border-radius:50%;
-  background: radial-gradient(circle, rgba(61,200,255,.35) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(61,200,255,calc(.35 * var(--glow))) 0%, transparent 65%);
   filter: blur(8px);
   animation: pulse 4.5s ease-in-out infinite;
+  transition: --glow .8s ease;
   z-index:0;
 }
 .blumi-wrap .blumi{ position:relative; z-index:1; }
@@ -480,7 +482,8 @@ button.metric{ cursor:pointer; }
 @keyframes pulse{ 0%,100%{ transform:scale(.92); opacity:.7; } 50%{ transform:scale(1.06); opacity:1; } }
 
 @media (prefers-reduced-motion: reduce){
-  .blumi, .halo{ animation:none !important; }
+  .blumi, .halo{ animation:none !important; transition:none !important; }
+  .blumi-card, .cta, .demo-switch button{ transition:none; }
 }
 
 /* ---------- Sin marco: teléfono real (<=480px) o teléfono en horizontal ----------
