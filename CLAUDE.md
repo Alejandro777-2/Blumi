@@ -4,7 +4,8 @@ Demo navegable para un pitch a ejecutivos de Diners Club. No es un producto de p
 ## Reglas
 - Migrar y componetizar fielmente el prototipo en `prototype/`. NO rediseñar la UI.
 - Sin backend. Estado con Zustand + persist (localStorage). Datos mock realistas de Ecuador.
-- Mecánica: racha SEMANAL. Meta de 3 consumos con tarjeta por semana. El monto no importa, solo la constancia.
+- Mecánica: racha SEMANAL. Meta: al menos 3 de 7 días con consumo con tarjeta (un día cuenta una vez). El monto no importa, solo la constancia.
+- Fechas de la UI desde el reloj simulado del store (`simNow`, `useToday`), nunca `Date.now()` directo.
 - Semana = lunes a domingo, zona horaria America/Guayaquil.
 - UI en español (Ecuador). Código, nombres y commits en inglés.
 - Pantalla objetivo: 390x844. Responsive: sin marco ≤480px y en horizontal bajo; marco escalado desde 481px; panel de demo a la derecha desde 1024px. Ver `docs/RESPONSIVE_REPORT.md` y `npm run test:responsive`.

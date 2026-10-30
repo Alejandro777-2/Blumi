@@ -39,6 +39,9 @@ for (const [width, height] of VIEWPORTS) {
       // b) bottom nav (blu home) and the phone itself fully inside the viewport
       checks.navVisible = await navVisible(page, id)
 
+      // e) weekly row (Mi racha): no horizontal overflow, 7 letters visible and >= 11px, circles >= 30px
+      if (id === 'streak') checks.weekRow = await weekRow(page)
+
       // c) last interactive element reachable by internal scroll and not covered
       checks.lastReachable = await lastReachable(page)
 
@@ -65,6 +68,28 @@ async function navVisible(page: Page, id: string) {
     const r = nav.getBoundingClientRect()
     return { ok: inside(r) && inside(phone), detail: `nav ${Math.round(r.top)}-${Math.round(r.bottom)} of ${innerHeight}` }
   }, id)
+}
+
+async function weekRow(page: Page) {
+  const row = page.locator('.week-days')
+  if (!(await row.count())) return { ok: false, detail: 'row missing' }
+  await row.evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(100)
+  return row.evaluate((e) => {
+    const r = e.getBoundingClientRect()
+    const letters = [...e.querySelectorAll('.wd-letter')]
+    const dots = [...e.querySelectorAll('.wd-dot')]
+    const inside = (b: DOMRect) => b.width > 0 && b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight
+    const visible = letters.filter((l) => {
+      const b = l.getBoundingClientRect()
+      const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+      return inside(b) && (hit === l || l.contains(hit)) && parseFloat(getComputedStyle(l).fontSize) >= 11
+    }).length
+    const minDot = Math.min(...dots.map((d) => d.getBoundingClientRect().width))
+    const text = letters.map((l) => l.textContent).join('')
+    const ok = e.scrollWidth <= e.clientWidth && letters.length === 7 && visible === 7 && minDot >= 29.5 && text === 'LMMJVSD'
+    return { ok, detail: `${text} visible ${visible}/7, dot ${minDot.toFixed(1)}px, overflow ${e.scrollWidth - e.clientWidth}px` }
+  })
 }
 
 async function lastReachable(page: Page) {

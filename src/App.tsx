@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Toast } from './components/shell'
-import { useBlumiStore, SCREEN_IDS, type Screen } from './store/useBlumiStore'
-import { LEVELS, WEEKLY_GOAL, levelIndexFor, multiplierFor } from './lib/rules'
+import { useBlumiStore, useToday, SCREEN_IDS, type Screen } from './store/useBlumiStore'
+import { LEVELS, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor } from './lib/rules'
+import { dayLabel } from './lib/dates'
 import { DESKTOP_QUERY, PHONE_H, PHONE_W, UNFRAMED_QUERY, useFitScale, useMediaQuery } from './lib/layout'
 import Home from './screens/Home'
 import Streak from './screens/Streak'
@@ -82,12 +83,13 @@ function DemoSheet() {
 
 // Pitch helper: jump between states and drive the streak by hand.
 function DemoControls() {
-  const { screen, weeks, purchases, demoJump, registerPurchase, closeWeek, reset } = useBlumiStore()
+  const { screen, weeks, purchaseDays, demoJump, registerPurchase, advanceDay, closeWeek, reset } = useBlumiStore()
+  const today = useToday()
   return (
     <>
       <div className="demo-label">Demo · toca para cambiar de pantalla</div>
       <div className="demo-label">
-        Semana {Math.min(purchases, WEEKLY_GOAL)}/{WEEKLY_GOAL} · x{multiplierFor(weeks)} · {LEVELS[levelIndexFor(weeks)].name}
+        Hoy {dayLabel(today)} · {purchaseDays.length} días (mín. {WEEKLY_MIN_DAYS}) · x{multiplierFor(weeks)} · {LEVELS[levelIndexFor(weeks)].name}
       </div>
       <div className="demo-switch">
         {SCREEN_IDS.map((id) => (
@@ -96,6 +98,7 @@ function DemoControls() {
       </div>
       <div className="demo-switch actions">
         <button onClick={registerPurchase}>+ Registrar consumo</button>
+        <button onClick={advanceDay}>Avanzar un día</button>
         <button onClick={closeWeek}>Cerrar semana</button>
         <button onClick={reset}>Resetear</button>
       </div>

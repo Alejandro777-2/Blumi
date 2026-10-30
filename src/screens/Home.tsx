@@ -2,8 +2,9 @@
 import { useRef } from 'react'
 import { Screen, BLUMI_IMG } from '../components/shell'
 import { Bell, CardIcon, Chevron, Defer, Doc, Flame, Grid, Home as HomeIcon, Lock, User, Wallet } from '../components/icons'
-import { useBlumiStore } from '../store/useBlumiStore'
+import { simNow, useBlumiStore } from '../store/useBlumiStore'
 import { paymentDueLabel } from '../lib/dates'
+import { WEEKLY_MIN_DAYS } from '../lib/rules'
 
 const SHORTCUTS = [
   { label: 'Datos de tarjeta', Icon: CardIcon },
@@ -13,6 +14,7 @@ const SHORTCUTS = [
 ]
 
 export default function Home() {
+  const clockOffset = useBlumiStore((s) => s.clockOffset)
   return (
     <Screen id="screen-home" header={<BluTop />} footer={<BottomNav />}>
       <div className="blu-body">
@@ -26,7 +28,7 @@ export default function Home() {
             </div>
           </div>
           <div className="cd-amount">$0.00</div>
-          <div className="cd-foot">Saldo a pagar hasta {paymentDueLabel()}</div>
+          <div className="cd-foot">Saldo a pagar hasta {paymentDueLabel(simNow(clockOffset))}</div>
         </div>
 
         <div className="section-label">Atajos principales</div>
@@ -82,7 +84,7 @@ function BlumiCard() {
   const copy = broken
     ? { h3: 'Se apagó tu brasa', p: 'Tus puntos siguen contigo. Un consumo y Blumi vuelve a encenderse.' }
     : weeks === 0
-      ? { h3: 'Enciende tu racha', p: '3 consumos esta semana con tu Diners y Blumi se enciende.' }
+      ? { h3: 'Enciende tu racha', p: `${WEEKLY_MIN_DAYS} días con consumo esta semana y Blumi se enciende.` }
       : { h3: 'Tu racha sigue encendida', p: `${weeks} ${weeks === 1 ? 'semana' : 'semanas seguidas'} usando tu Diners. No dejes que Blumi se apague.` }
 
   return (

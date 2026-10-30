@@ -299,20 +299,28 @@ button.streak-stat{ cursor:pointer; }
 .goal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
 .goal-title{ font-family:var(--font-display); font-weight:500; font-size:15px; }
 .goal-range{ font-size:12px; color:rgba(255,255,255,.5); }
-.goal-track{ display:flex; gap:10px; }
-.goal-track .seg{
-  flex:1; height:46px; border-radius:13px;
+/* 7 días L..D: fits 320px (7 x 30px min + gaps inside the card) */
+.week-days{ display:flex; gap:4px; }
+.week-day{ flex:1 1 0; min-width:30px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.week-day .wd-dot{
+  width:100%; aspect-ratio:1; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
-  color:rgba(255,255,255,.22);
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); /* futuro: vacío neutro */
+  color:var(--cyan-lt);
 }
-.goal-track .seg svg{ width:22px; height:22px; }
-.goal-track .seg.done{
+.week-day .wd-dot svg{ width:48%; height:48%; }
+.week-day.done .wd-dot{
   background:linear-gradient(160deg, rgba(61,200,255,.28), rgba(61,200,255,.08));
-  border-color:rgba(127,229,255,.55); color:var(--cyan-lt);
+  border-color:rgba(127,229,255,.55);
 }
+.week-day.past .wd-dot{ background:rgba(255,255,255,.02); border-color:rgba(255,255,255,.04); }
+.week-day.is-today .wd-dot{ box-shadow:0 0 0 2px var(--cyan), 0 0 14px rgba(61,200,255,.45); }
+.week-day .wd-letter{ font-size:11px; font-weight:500; color:rgba(255,255,255,.45); line-height:1; }
+.week-day.past .wd-letter{ color:rgba(255,255,255,.25); }
+.week-day.is-today .wd-letter{ color:#fff; font-weight:600; }
 .goal-foot{ font-size:12.5px; color:#B7C9DA; margin-top:13px; }
 .goal-foot b{ color:#fff; font-weight:600; }
+.goal-note{ font-size:11.5px; color:rgba(255,255,255,.45); margin-top:4px; }
 
 /* Fila de métricas */
 .metrics{ display:flex; gap:12px; padding:22px 22px 0; }

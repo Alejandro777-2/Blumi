@@ -1,12 +1,22 @@
 import type { StreakState } from './streakEngine'
+import { addDays, dayKey, daysBetween, weekKey } from './dates'
 
-// Demo narrative: university student, 5 weeks in a row, 2 of 3 purchases this week.
-export const SEED: StreakState = {
-  weekStart: '', // set to the current week on first sync
+/**
+ * Demo narrative: university student, 5 weeks in a row. In the real current week the simulated
+ * clock sits on Thursday, with purchases on Monday and Wednesday (Tuesday missed, today still open),
+ * so "Registrar consumo" completes the 3 minimum days live.
+ */
+export function demoSeed(now: Date): { state: StreakState; clockOffset: number } {
+  const monday = weekKey(now)
+  return {
+    state: { ...STORY, weekStart: monday, purchaseDays: [monday, addDays(monday, 2)] },
+    clockOffset: daysBetween(dayKey(now), addDays(monday, 3)),
+  }
+}
+
+const STORY: Omit<StreakState, 'weekStart' | 'purchaseDays'> = {
   weeks: 5,
   bestStreak: 7,
-  purchases: 2,
-  weekPoints: 240,
   balance: 1240,
   history: [
     { week: 1, points: 120 },

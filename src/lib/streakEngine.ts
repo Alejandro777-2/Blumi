@@ -1,15 +1,14 @@
-// Pure weekly-streak rules. The store calls these; `now` is always passed in.
-import { POINTS_PER_PURCHASE, WEEKLY_GOAL, WEEK_BONUS, multiplierFor } from './rules'
+// Pure weekly-streak rules. The store calls these; `now` and day keys are always passed in.
+import { POINTS_PER_DAY, WEEKLY_MIN_DAYS, WEEK_BONUS, multiplierFor } from './rules'
 import { weekKey, weeksBetween } from './dates'
 
 export type StreakStatus = 'active' | 'broken'
 
 export interface StreakState {
-  weekStart: string // week the purchases belong to (weekKey); '' until the first sync
+  weekStart: string // week the purchase days belong to (weekKey); '' until the first sync
   weeks: number // completed weeks in the current streak
   bestStreak: number
-  purchases: number // purchases this week
-  weekPoints: number // points earned this week, credited to the balance when the week closes
+  purchaseDays: string[] // days of this week with a purchase (dayKey, America/Guayaquil), each once
   balance: number // redeemable points, never lost
   history: { week: number; points: number }[]
   status: StreakStatus
@@ -18,35 +17,30 @@ export interface StreakState {
   lastBonus: number
 }
 
+/** Points earned this week so far: per day with a purchase, capped at the minimum days. Credited when the week closes. */
+export const weekPoints = (s: StreakState) =>
+  Math.min(s.purchaseDays.length, WEEKLY_MIN_DAYS) * Math.round(POINTS_PER_DAY * multiplierFor(s.weeks))
+
 export function reignite(s: StreakState): StreakState {
-  return { ...s, status: 'active', weeks: 0, purchases: 0, weekPoints: 0, keptPoints: 0, brokenFromWeeks: 0, history: [] }
+  return { ...s, status: 'active', weeks: 0, purchaseDays: [], keptPoints: 0, brokenFromWeeks: 0, history: [] }
 }
 
-export function registerPurchase(s: StreakState): StreakState {
+/** Registers a purchase on `day`. A day that already has one returns the same state object (nothing to add). */
+export function registerPurchase(s: StreakState, day: string): StreakState {
+  if (s.purchaseDays.includes(day)) return s
   // A purchase after a broken streak relights it from zero.
   const base = s.status === 'broken' ? reignite(s) : s
-  return {
-    ...base,
-    purchases: base.purchases + 1,
-    weekPoints: base.weekPoints + Math.round(POINTS_PER_PURCHASE * multiplierFor(base.weeks)),
-  }
+  return { ...base, purchaseDays: [...base.purchaseDays, day].sort() }
 }
 
 export function closeWeek(s: StreakState): StreakState {
+  const days = s.purchaseDays.length
   // An empty week on an already broken streak changes nothing (keeps what the broken screen shows).
-  if (s.status === 'broken' && s.purchases === 0) return s
-  if (s.purchases < WEEKLY_GOAL) {
+  if (s.status === 'broken' && days === 0) return s
+  const points = weekPoints(s)
+  if (days < WEEKLY_MIN_DAYS) {
     // Points are kept; the streak, its multiplier and its level reset.
-    return {
-      ...s,
-      status: 'broken',
-      weeks: 0,
-      purchases: 0,
-      weekPoints: 0,
-      balance: s.balance + s.weekPoints,
-      keptPoints: s.weekPoints,
-      brokenFromWeeks: s.weeks,
-    }
+    return { ...s, status: 'broken', weeks: 0, purchaseDays: [], balance: s.balance + points, keptPoints: points, brokenFromWeeks: s.weeks }
   }
   const weeks = s.weeks + 1
   const bonus = Math.round(WEEK_BONUS * multiplierFor(weeks))
@@ -54,18 +48,17 @@ export function closeWeek(s: StreakState): StreakState {
     ...s,
     weeks,
     bestStreak: Math.max(s.bestStreak, weeks),
-    purchases: 0,
-    weekPoints: 0,
-    balance: s.balance + s.weekPoints + bonus,
-    history: [...s.history, { week: weeks, points: s.weekPoints }],
+    purchaseDays: [],
+    balance: s.balance + points + bonus,
+    history: [...s.history, { week: weeks, points }],
     lastBonus: bonus,
   }
 }
 
 /**
- * Catches up with the calendar (America/Guayaquil weeks), e.g. when the app is reopened.
+ * Catches up with the calendar (America/Guayaquil weeks), e.g. when the app is reopened or the demo clock moves.
  * - Same week (or a clock that went back): nothing changes.
- * - The stored week ended without being closed: it is closed now with the purchases it had
+ * - The stored week ended without being closed: it is closed now with the days it had
  *   (3+ keeps the streak, fewer breaks it).
  * - Two or more weeks passed: the weeks in between had no purchases, so the streak breaks too.
  * Points are never lost.

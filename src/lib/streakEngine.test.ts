@@ -1,21 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { closeWeek, redeem, reignite, registerPurchase, syncWeek, type StreakState } from './streakEngine'
-import { LEVELS, WEEKLY_GOAL, levelIndexFor, multiplierFor } from './rules'
-import { SEED } from './mockData'
-import { formatPoints, paymentDueLabel, weekRangeLabel, weekStart } from './dates'
+import { closeWeek, redeem, reignite, registerPurchase, syncWeek, weekPoints, type StreakState } from './streakEngine'
+import { DAYS_IN_WEEK, LEVELS, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor } from './rules'
+import { demoSeed } from './mockData'
+import { addDays, dayKey, formatPoints, paymentDueLabel, weekDays, weekRangeLabel, weekStart } from './dates'
 
 // Guayaquil is UTC-5: local 23:59 Sunday = 04:59 UTC Monday.
 const at = (iso: string) => new Date(iso)
-const buy = (s: StreakState, n: number) => Array.from({ length: n }).reduce<StreakState>((acc) => registerPurchase(acc), s)
-const fresh = (week: string): StreakState => ({ ...SEED, weekStart: week, purchases: 0, weekPoints: 0 })
+const MON = '2026-10-26' // week Mon 26 oct – Sun 1 nov
+const day = (n: number) => addDays(MON, n)
+
+// Demo story built on Thursday 29 oct: 5 weeks, purchases Monday and Wednesday (240 pts pending at x2).
+const SEED = demoSeed(at('2026-10-29T15:00:00Z')).state
+const withDays = (s: StreakState, n: number, from = s.weekStart) =>
+  weekDays(from).slice(0, n).reduce<StreakState>((acc, d) => registerPurchase(acc, d), { ...s, purchaseDays: [] })
+
+describe('demo seed', () => {
+  it('starts on Thursday with Monday and Wednesday done', () => {
+    const { state, clockOffset } = demoSeed(at('2026-10-29T15:00:00Z'))
+    expect(state).toMatchObject({ weekStart: MON, purchaseDays: [day(0), day(2)], weeks: 5 })
+    expect(clockOffset).toBe(0)
+    // Any real day of that week puts the simulated clock on Thursday
+    expect(demoSeed(at('2026-11-01T15:00:00Z')).clockOffset).toBe(-3) // real Sunday
+    expect(weekPoints(state)).toBe(240)
+  })
+})
 
 describe('streakEngine', () => {
-  it('third purchase + close week keeps the streak (demo numbers)', () => {
-    const s = closeWeek(registerPurchase(SEED))
-    expect(s.weeks).toBe(6)
-    expect(s.lastBonus).toBe(120)
+  it('third day + close week keeps the streak (demo numbers)', () => {
+    const s = closeWeek(registerPurchase(SEED, day(3)))
+    expect(s).toMatchObject({ weeks: 6, lastBonus: 120, status: 'active', purchaseDays: [] })
     expect(s.balance).toBe(1240 + 360 + 120)
-    expect(s.status).toBe('active')
   })
 
   it('breaking the streak keeps all points and resets weeks, multiplier and level', () => {
@@ -23,7 +37,6 @@ describe('streakEngine', () => {
     expect(s).toMatchObject({ status: 'broken', weeks: 0, keptPoints: 240, brokenFromWeeks: 5, balance: 1240 + 240 })
     expect(multiplierFor(s.weeks)).toBe(1)
     expect(LEVELS[levelIndexFor(s.weeks)].name).toBe('Chispa')
-    // What was lost is derived from the streak length before breaking
     expect(multiplierFor(s.brokenFromWeeks)).toBe(2)
     expect(LEVELS[levelIndexFor(s.brokenFromWeeks)].title).toBe('Llama Azul')
   })
@@ -36,26 +49,29 @@ describe('streakEngine', () => {
   })
 })
 
-describe('weekly goal: 2/3, 3/3 and 4 purchases', () => {
-  const start = fresh('2026-10-26')
-
-  it('2/3 breaks the streak', () => {
-    expect(closeWeek(buy(start, 2))).toMatchObject({ status: 'broken', weeks: 0 })
+describe('days, not purchases', () => {
+  it('two purchases the same day count once (same state object back)', () => {
+    const once = registerPurchase(SEED, day(3))
+    expect(registerPurchase(once, day(3))).toBe(once)
+    expect(once.purchaseDays).toEqual([day(0), day(2), day(3)])
   })
 
-  it('3/3 adds exactly one week and one bonus', () => {
-    const s = closeWeek(buy(start, WEEKLY_GOAL))
-    expect(s).toMatchObject({ status: 'active', weeks: 6, lastBonus: 120 })
-    expect(s.history).toHaveLength(SEED.history.length + 1)
+  it('3, 4 and 7 days earn exactly the same points', () => {
+    const balances = [3, 4, DAYS_IN_WEEK].map((n) => closeWeek(withDays(SEED, n)).balance)
+    expect(balances).toEqual([1240 + 360 + 120, 1240 + 360 + 120, 1240 + 360 + 120])
+    expect([3, 4, 7].map((n) => closeWeek(withDays(SEED, n)).weeks)).toEqual([6, 6, 6])
   })
 
-  it('4 purchases still count as one week: no extra weeks or bonus', () => {
-    const three = closeWeek(buy(start, 3))
-    const four = closeWeek(buy(start, 4))
-    expect(four.weeks).toBe(three.weeks)
-    expect(four.lastBonus).toBe(three.lastBonus)
-    // The extra purchase only adds its own purchase points (60 x2)
-    expect(four.balance - three.balance).toBe(120)
+  it(`${WEEKLY_MIN_DAYS - 1} days at the close break the streak`, () => {
+    expect(closeWeek(withDays(SEED, WEEKLY_MIN_DAYS - 1))).toMatchObject({ status: 'broken', weeks: 0, keptPoints: 240 })
+  })
+
+  it('a purchase on Sunday counts for that week; Monday opens a new one', () => {
+    const sunday = registerPurchase(syncWeek(SEED, at('2026-11-02T04:59:00Z')), dayKey(at('2026-11-02T04:59:00Z')))
+    expect(sunday.purchaseDays).toEqual([day(0), day(2), day(6)])
+    const monday = syncWeek(sunday, at('2026-11-02T05:00:00Z'))
+    expect(monday).toMatchObject({ weekStart: '2026-11-02', purchaseDays: [], weeks: 6, status: 'active' })
+    expect(registerPurchase(monday, '2026-11-02').purchaseDays).toEqual(['2026-11-02'])
   })
 })
 
@@ -63,12 +79,14 @@ describe('"Encender de nuevo" after a broken streak', () => {
   it('restarts at week 0, x1, Chispa, keeping the balance', () => {
     const broken = closeWeek(SEED)
     const s = reignite(broken)
-    expect(s).toMatchObject({ status: 'active', weeks: 0, purchases: 0, weekPoints: 0, balance: broken.balance, keptPoints: 0 })
+    expect(s).toMatchObject({ status: 'active', weeks: 0, purchaseDays: [], balance: broken.balance, keptPoints: 0 })
     expect(multiplierFor(s.weeks)).toBe(1)
   })
 
   it('a purchase after breaking also relights from zero', () => {
-    expect(registerPurchase(closeWeek(SEED))).toMatchObject({ status: 'active', weeks: 0, purchases: 1, weekPoints: 60, balance: 1480 })
+    const s = registerPurchase(closeWeek(SEED), day(4))
+    expect(s).toMatchObject({ status: 'active', weeks: 0, purchaseDays: [day(4)], balance: 1480 })
+    expect(weekPoints(s)).toBe(60)
   })
 
   it('closing an empty week on an already broken streak keeps what the broken screen shows', () => {
@@ -78,58 +96,53 @@ describe('"Encender de nuevo" after a broken streak', () => {
 })
 
 describe('syncWeek: calendar weeks in America/Guayaquil', () => {
-  const s = { ...SEED, weekStart: '2026-10-26' } // week Mon 26 oct – Sun 1 nov, 2/3
-
   it('Sunday 23:59 is still the same week; Monday 00:00 closes it', () => {
-    expect(syncWeek(s, at('2026-11-02T04:59:59Z'))).toEqual(s)
-    expect(syncWeek(s, at('2026-11-02T05:00:00Z'))).toMatchObject({ weekStart: '2026-11-02', status: 'broken', keptPoints: 240 })
-  })
-
-  it('a purchase on Sunday 23:59 counts for the week that is ending', () => {
-    const lastMinute = registerPurchase(syncWeek(s, at('2026-11-02T04:59:00Z')))
-    expect(syncWeek(lastMinute, at('2026-11-02T05:00:00Z'))).toMatchObject({ status: 'active', weeks: 6, weekStart: '2026-11-02' })
+    expect(syncWeek(SEED, at('2026-11-02T04:59:59Z'))).toEqual(SEED)
+    expect(syncWeek(SEED, at('2026-11-02T05:00:00Z'))).toMatchObject({ weekStart: '2026-11-02', status: 'broken', keptPoints: 240 })
   })
 
   it('month change inside a week does not close it (Mon 28 sep – Sun 4 oct)', () => {
-    const sep = { ...fresh('2026-09-28') }
-    const midweek = syncWeek(buy(sep, 2), at('2026-10-02T15:00:00Z'))
-    expect(midweek).toMatchObject({ weekStart: '2026-09-28', purchases: 2 })
+    const sep = withDays({ ...SEED, weekStart: '2026-09-28' }, 2) // Mon 28 + Tue 29 sep
+    expect(syncWeek(sep, at('2026-10-02T15:00:00Z'))).toMatchObject({ weekStart: '2026-09-28', purchaseDays: ['2026-09-28', '2026-09-29'] })
+    expect(registerPurchase(sep, '2026-10-02').purchaseDays).toHaveLength(3)
   })
 
   it('year change inside a week does not close it (Mon 28 dic – Sun 3 ene)', () => {
-    const dec = buy(fresh('2026-12-28'), 1)
-    expect(syncWeek(dec, at('2027-01-02T15:00:00Z'))).toMatchObject({ weekStart: '2026-12-28', purchases: 1 })
+    const dec = registerPurchase({ ...SEED, weekStart: '2026-12-28', purchaseDays: [] }, '2027-01-01')
+    expect(syncWeek(dec, at('2027-01-02T15:00:00Z'))).toMatchObject({ weekStart: '2026-12-28', purchaseDays: ['2027-01-01'] })
     expect(syncWeek(dec, at('2027-01-04T05:00:00Z'))).toMatchObject({ weekStart: '2027-01-04', status: 'broken' })
   })
 
-  it('reopening the app after the week ended: closes it with the purchases it had', () => {
-    const done = buy(s, 1) // 3/3
-    expect(syncWeek(done, at('2026-11-04T15:00:00Z'))).toMatchObject({ weekStart: '2026-11-02', status: 'active', weeks: 6, purchases: 0 })
+  it('reopening the app after the week ended: closes it with the days it had', () => {
+    const done = registerPurchase(SEED, day(3)) // 3 days
+    expect(syncWeek(done, at('2026-11-04T15:00:00Z'))).toMatchObject({ weekStart: '2026-11-02', status: 'active', weeks: 6, purchaseDays: [] })
   })
 
   it('reopening after 2+ weeks: the empty week in between breaks the streak, points kept', () => {
-    const done = buy(s, 1) // 3/3 in the stored week
+    const done = registerPurchase(SEED, day(3))
     const later = syncWeek(done, at('2026-11-18T15:00:00Z')) // three weeks later
     expect(later).toMatchObject({ weekStart: '2026-11-16', status: 'broken', weeks: 0, brokenFromWeeks: 6 })
     expect(later.balance).toBe(1240 + 360 + 120)
   })
 
   it('first sync only stamps the current week; a clock that goes back changes nothing', () => {
-    expect(syncWeek({ ...SEED }, at('2026-10-29T15:00:00Z'))).toEqual({ ...SEED, weekStart: '2026-10-26' })
-    expect(syncWeek(s, at('2026-10-20T15:00:00Z'))).toEqual(s)
+    expect(syncWeek({ ...SEED, weekStart: '' }, at('2026-10-29T15:00:00Z'))).toEqual(SEED)
+    expect(syncWeek(SEED, at('2026-10-20T15:00:00Z'))).toEqual(SEED)
   })
 })
 
 describe('dates (America/Guayaquil)', () => {
   it('Sunday 23:59 local still belongs to that week; Monday 00:00 starts the next', () => {
-    expect(weekStart(at('2026-11-02T04:59:00Z')).toISOString().slice(0, 10)).toBe('2026-10-26')
+    expect(weekStart(at('2026-11-02T04:59:00Z')).toISOString().slice(0, 10)).toBe(MON)
     expect(weekStart(at('2026-11-02T05:00:00Z')).toISOString().slice(0, 10)).toBe('2026-11-02')
+    expect(dayKey(at('2026-11-02T04:59:00Z'))).toBe('2026-11-01')
   })
 
   it('labels across month and year boundaries', () => {
     expect(weekRangeLabel(at('2026-10-29T15:00:00Z'))).toBe('26 oct–1 nov')
     expect(weekRangeLabel(at('2026-12-30T15:00:00Z'))).toBe('28 dic–3 ene')
     expect(weekRangeLabel(at('2026-06-10T15:00:00Z'))).toBe('8–14 jun')
+    expect(weekDays('2026-12-28')).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
     expect(paymentDueLabel(at('2026-12-25T15:00:00Z'))).toBe('19/ene/2027')
     expect(formatPoints(1240)).toBe('1.240')
   })
