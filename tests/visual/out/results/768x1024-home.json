@@ -1,0 +1,1 @@
+{"width":768,"height":1024,"id":"home","checks":{"noHScroll":{"ok":true,"detail":"768 <= 768"},"navVisible":{"ok":true,"detail":"nav 846-924 of 1024"},"lastReachable":{"ok":true,"detail":"Nuevo en bluTu racha sig bottom 813 <= 846, hit blumi-card"}}}

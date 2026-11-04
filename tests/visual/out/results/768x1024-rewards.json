@@ -1,0 +1,1 @@
+{"width":768,"height":1024,"id":"rewards","checks":{"noHScroll":{"ok":true,"detail":"768 <= 768"},"navVisible":{"ok":true,"detail":"n/a (no nav in this screen); phone inside: true"},"lastReachable":{"ok":true,"detail":"Descuento DeunaPagos250  bottom 922 <= 924, hit reward"}}}

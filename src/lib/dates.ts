@@ -24,6 +24,30 @@ export function weekRangeLabel(now = new Date()): string {
     : `${start.getUTCDate()} ${sm}–${end.getUTCDate()} ${em}`
 }
 
+const DAY_LABELS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const DAY_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+
+export type DayState = 'done' | 'today' | 'past' | 'future'
+export interface WeekDay { label: string; name: string; state: DayState }
+
+/** Monday=0 .. Sunday=6 index of today in Guayaquil. */
+export const todayIndex = (now = new Date()) => (local(now).getUTCDay() + 6) % 7
+
+/**
+ * 7-day view of the current week, derived from the purchase count and today.
+ * The engine only stores a count (the day a purchase landed on doesn't matter for
+ * the rules), so we fill the earliest cells as "done". ponytail: view-only derivation,
+ * no per-day storage — add it only if purchases must map to real calendar days.
+ */
+export function weekDays(purchases: number, now = new Date()): WeekDay[] {
+  const today = todayIndex(now)
+  return DAY_LABELS.map((label, i) => ({
+    label,
+    name: DAY_NAMES[i],
+    state: i < purchases ? 'done' : i === today ? 'today' : i < today ? 'past' : 'future',
+  }))
+}
+
 /** Card payment due date: the 19th of this month, or of next month once it has passed. "19/nov/2026" */
 export function paymentDueLabel(now = new Date()): string {
   const l = local(now)
@@ -32,5 +56,8 @@ export function paymentDueLabel(now = new Date()): string {
   return `19/${MONTHS[due.getUTCMonth()]}/${due.getUTCFullYear()}`
 }
 
-/** 1240 -> "1.240" */
-export const formatPoints = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/** Thousands separator for points. Comma matches blu's USD convention ("$0.00");
+ *  "1.240" could read as 1.24. ponytail: swap to '.' if Diners prefers that. */
+const THOUSANDS_SEP = ','
+/** 1240 -> "1,240" — the single points formatter for the whole app. */
+export const formatPts = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS_SEP)

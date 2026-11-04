@@ -2,11 +2,16 @@ import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/she
 import { Flame, Ring } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { WEEKLY_GOAL, multiplierFor } from '../lib/rules'
-import { weekRangeLabel } from '../lib/dates'
+import { weekRangeLabel, weekDays } from '../lib/dates'
+
+const ARIA: Record<string, string> = { done: 'consumo registrado', today: 'hoy, sin consumo', past: 'sin consumo', future: 'aún por venir' }
+const WORDS = ['', 'uno', 'dos', 'tres'] // left is 1..WEEKLY_GOAL
 
 export default function Streak() {
   const { weeks, purchases, weekPoints, goTo } = useBlumiStore()
   const left = WEEKLY_GOAL - purchases
+  const met = left <= 0
+  const days = weekDays(purchases)
 
   return (
     <Screen id="screen-streak">
@@ -20,19 +25,26 @@ export default function Streak() {
         </button>
       </div>
 
-      <div className="goal">
+      <div className={met ? 'goal met' : 'goal'}>
         <div className="goal-head">
           <span className="goal-title">Meta de esta semana</span>
+          <span className="goal-pill">{met ? '✓ Meta' : `${purchases}/${WEEKLY_GOAL}`}</span>
           <span className="goal-range">{weekRangeLabel()}</span>
         </div>
         <div className="goal-track">
-          {Array.from({ length: WEEKLY_GOAL }, (_, i) => (
-            <div key={i} className={i < purchases ? 'seg done' : 'seg'}>{i < purchases ? <Flame /> : <Ring />}</div>
+          {days.map((d, i) => (
+            <div key={i} className={`seg ${d.state}`} role="img" aria-label={`${d.name}: ${ARIA[d.state]}`}>
+              {d.state === 'done' ? <Flame /> : <Ring />}
+            </div>
           ))}
         </div>
+        <div className="goal-days" aria-hidden="true">
+          {days.map((d, i) => <span key={i} className={d.state === 'today' ? 'is-today' : ''}>{d.label}</span>)}
+        </div>
         <div className="goal-foot">
-          <b>{Math.min(purchases, WEEKLY_GOAL)} de {WEEKLY_GOAL} consumos.</b>{' '}
-          {left <= 0 ? 'Meta cumplida: tu racha está asegurada.' : left === 1 ? 'Te falta uno —cualquier día de esta semana.' : `Te faltan ${left} esta semana.`}
+          {met
+            ? <b>¡Meta cumplida! Cada consumo extra suma puntos.</b>
+            : <><b>{purchases} de {WEEKLY_GOAL} consumos.</b>{' '}{left === 1 ? 'Te falta uno' : `Te faltan ${WORDS[left]}`} —cualquier día de esta semana.</>}
         </div>
       </div>
 

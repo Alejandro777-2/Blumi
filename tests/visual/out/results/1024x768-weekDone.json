@@ -1,0 +1,1 @@
+{"width":1024,"height":768,"id":"weekDone","checks":{"noHScroll":{"ok":true,"detail":"1024 <= 1024"},"navVisible":{"ok":true,"detail":"n/a (no nav in this screen); phone inside: true"},"lastReachable":{"ok":true,"detail":"Genial bottom 616 <= 743, hit cta"}}}

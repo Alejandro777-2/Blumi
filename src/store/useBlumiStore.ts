@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
 import { WEEKLY_GOAL } from '../lib/rules'
 import { MERCHANTS, SEED } from '../lib/mockData'
-import { formatPoints } from '../lib/dates'
+import { formatPts } from '../lib/dates'
 
 export type Screen = 'home' | 'streak' | 'progress' | 'weekDone' | 'broken' | 'rewards' | 'level'
 
@@ -11,12 +11,13 @@ interface BlumiStore extends engine.StreakState {
   screen: Screen
   reminderSet: boolean
   toast: string | null
+  redeemedIds: string[] // rewards redeemed this session
   goTo: (screen: Screen) => void
   registerPurchase: () => void
   closeWeek: () => void
   reignite: () => void
   setReminder: () => void
-  redeem: (name: string, cost: number) => void
+  redeemReward: (id: string, cost: number) => void
   clearToast: () => void
   demoJump: (screen: Screen) => void
   reset: () => void
@@ -34,6 +35,7 @@ export const useBlumiStore = create<BlumiStore>()(
       screen: 'home',
       reminderSet: false,
       toast: null,
+      redeemedIds: [],
 
       goTo: (screen) => set({ screen }),
 
@@ -52,11 +54,12 @@ export const useBlumiStore = create<BlumiStore>()(
 
       setReminder: () => set({ reminderSet: true, toast: 'Listo. Mañana Blumi te recuerda encender tu racha.' }),
 
-      redeem: (name, cost) => {
+      // Subtract the cost and mark the reward redeemed. The screen shows the success flow;
+      // the toast is a fallback if the balance ever falls short.
+      redeemReward: (id, cost) => {
         const next = engine.redeem(pickStreak(get()), cost)
-        set(next
-          ? { ...next, toast: `¡Canjeaste ${name}! Te quedan ${formatPoints(next.balance)} pts` }
-          : { toast: `Te faltan ${formatPoints(cost - get().balance)} pts para ${name}` })
+        if (!next) return set({ toast: `Te faltan ${formatPts(cost - get().balance)} pts` })
+        set({ ...next, redeemedIds: [...get().redeemedIds, id] })
       },
 
       clearToast: () => set({ toast: null }),
@@ -69,7 +72,7 @@ export const useBlumiStore = create<BlumiStore>()(
         set({ screen })
       },
 
-      reset: () => set({ ...SEED, screen: 'home', reminderSet: false, toast: null }),
+      reset: () => set({ ...SEED, screen: 'home', reminderSet: false, toast: null, redeemedIds: [] }),
     }),
     {
       name: 'blumi-demo',

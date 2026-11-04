@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { closeWeek, redeem, reignite, registerPurchase } from './streakEngine'
 import { LEVELS, levelIndexFor, multiplierFor } from './rules'
 import { SEED } from './mockData'
-import { formatPoints, paymentDueLabel, weekRangeLabel, weekStart } from './dates'
+import { formatPts, paymentDueLabel, weekDays, weekRangeLabel, weekStart } from './dates'
+import { REWARDS, rewardState } from './rewards'
 
 describe('streakEngine', () => {
   it('third purchase + close week keeps the streak (demo numbers)', () => {
@@ -53,6 +54,27 @@ describe('dates (America/Guayaquil)', () => {
     expect(weekRangeLabel(new Date('2026-12-30T15:00:00Z'))).toBe('28 dic–3 ene')
     expect(weekRangeLabel(new Date('2026-06-10T15:00:00Z'))).toBe('8–14 jun')
     expect(paymentDueLabel(new Date('2026-12-25T15:00:00Z'))).toBe('19/ene/2027')
-    expect(formatPoints(1240)).toBe('1.240')
+    expect(formatPts(1240)).toBe('1,240')
+  })
+})
+
+describe('rewards (balance 1,240 · racha 3)', () => {
+  const find = (id: string) => REWARDS.find((r) => r.id === id)!
+  it('three states show at once with the demo mock', () => {
+    expect(rewardState(find('cafe'), 1240)).toBe('canjeable') // 400 <= 1240
+    expect(rewardState(find('evento'), 1240)).toBe('casi') // falta 160 <= 240
+    expect(rewardState(find('combo-cine'), 1240)).toBe('bloqueado') // racha 3 < 4
+    expect(rewardState(find('diners-exp'), 1240)).toBe('bloqueado') // racha 3 < 8
+  })
+  it('low balance (100 pts) locks what is far and keeps near ones "casi"', () => {
+    expect(rewardState(find('cafe'), 100)).toBe('bloqueado') // falta 300 > 240
+    expect(rewardState(find('deuna'), 100)).toBe('casi') // falta 150 <= 240
+  })
+
+  it('weekDays: 2 purchases on a Wednesday → Mon/Tue done, today pulses, rest future', () => {
+    const wed = new Date('2026-11-04T15:00:00Z')
+    expect(weekDays(2, wed).map((d) => d.state)).toEqual(['done', 'done', 'today', 'future', 'future', 'future', 'future'])
+    // goal met: a consumed day that is today stays 'done', not 'today'
+    expect(weekDays(3, wed).map((d) => d.state)).toEqual(['done', 'done', 'done', 'future', 'future', 'future', 'future'])
   })
 })

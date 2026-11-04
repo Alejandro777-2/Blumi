@@ -1,0 +1,1 @@
+{"width":430,"height":932,"id":"broken","checks":{"noHScroll":{"ok":true,"detail":"430 <= 430"},"navVisible":{"ok":true,"detail":"n/a (no nav in this screen); phone inside: true"},"lastReachable":{"ok":true,"detail":"Recuérdame mañana bottom 744 <= 932, hit cta ghost"}}}
