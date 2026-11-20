@@ -1,4 +1,5 @@
 import type { StreakState } from './streakEngine'
+import type { RewardIcon } from '../components/icons'
 import { addDays, dayKey, daysBetween, weekKey } from './dates'
 
 /**
@@ -26,12 +27,17 @@ const STORY: Omit<StreakState, 'weekStart' | 'purchaseDays'> = {
     { week: 5, points: 240 },
   ],
   status: 'active',
-  keptPoints: 0,
   brokenFromWeeks: 0,
   lastBonus: 0,
 }
 
-export const MERCHANTS = ['Sweet & Coffee', 'Juan Valdez', 'Cafetería de la U', 'Supermaxi', 'Cinemark', 'Tropiburger']
+/** Partner merchants in the simulated "Pagar con Diners" sheet (opened from the "d" button). */
+export const PAY_MERCHANTS: { id: string; name: string; partner: string; usd: number; icon: RewardIcon }[] = [
+  { id: 'cafe', name: 'Café', partner: 'Sweet & Coffee', usd: 1.75, icon: 'coffee' },
+  { id: 'snack', name: 'Snack', partner: 'Cafetería de la U', usd: 1.25, icon: 'bag' },
+  { id: 'almuerzo', name: 'Almuerzo', partner: 'Cafetería de la U', usd: 3.5, icon: 'bag' },
+  { id: 'cine', name: 'Cine', partner: 'Cinemark', usd: 5, icon: 'film' },
+]
 
 // Reward catalog moved to lib/rewards.ts (typed data + state logic).
 

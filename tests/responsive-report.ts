@@ -1,6 +1,6 @@
 // Playwright globalTeardown: turns tests/visual/out/results/*.json into docs/RESPONSIVE_REPORT.md.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { SCREENS, VIEWPORTS } from './responsive.spec'
+import { SCREENS, VIEWPORTS } from './viewports'
 
 const RESULTS = 'tests/visual/out/results'
 const KEY_SHOTS = [['320x568', 'home'], ['390x844', 'streak'], ['1366x768', 'home']] as const

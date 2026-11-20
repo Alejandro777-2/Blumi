@@ -4,13 +4,11 @@ import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
+import { SCREENS, VIEWPORTS } from './viewports'
 
-export const VIEWPORTS = [
-  [320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932],
-  [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [844, 390],
-] as const
-export const SCREENS = ['home', 'streak', 'progress', 'weekDone', 'broken', 'rewards', 'level'] as const
 const MAX_DIFF = 0.005 // vs baseline at 390x844
+// Baselines were captured on Thursday 29 Oct 2026; freezing the clock keeps date labels identical on any day.
+const FIXED_NOW = new Date('2026-10-29T15:00:00Z')
 
 const OUT = 'tests/visual/out'
 const BASELINE = 'tests/visual/baseline'
@@ -22,6 +20,7 @@ for (const [width, height] of VIEWPORTS) {
     test(name, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
       const page = await ctx.newPage()
+      await page.clock.setFixedTime(FIXED_NOW)
       await page.goto(`/?screen=${id}`, { waitUntil: 'networkidle' })
       await page.evaluate(() => document.fonts.ready)
       await page.waitForTimeout(400)

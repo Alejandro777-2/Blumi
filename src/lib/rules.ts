@@ -1,14 +1,16 @@
 // Business rules for the Blumi weekly streak. Engine, UI and demo panel read from here only.
 
 /** Days in a week (Monday to Sunday) and the minimum of them with a card purchase to complete the week.
- *  A day counts once no matter how many purchases it has. The amount does not matter. */
+ *  A day counts once no matter how many purchases it has. */
 export const DAYS_IN_WEEK = 7
 export const WEEKLY_MIN_DAYS = 3
 
-/** Base points, before the multiplier: per day with a purchase (only up to WEEKLY_MIN_DAYS, extra days add
- *  nothing) and per completed week. So 3 and 7 days earn exactly the same. */
-export const POINTS_PER_DAY = 60
-export const WEEK_BONUS = 60
+/** Smallest purchase (USD) that counts for the streak. Smaller ones are registered but do not add a day. */
+export const MIN_PURCHASE_USD = 1
+
+/** Points per completed week, before the multiplier. Credited the moment the 3rd day lands;
+ *  days 4 to 7 fill the row but add no points and no weeks. */
+export const POINTS_PER_WEEK = 60
 
 /** Multiplier by completed weeks in the streak (highest tier that applies). Breaking the streak returns to x1. */
 export const MULTIPLIER_TIERS = [
@@ -25,5 +27,8 @@ export const LEVELS = [
 ]
 
 export const multiplierFor = (weeks: number) => MULTIPLIER_TIERS.find((t) => weeks >= t.minWeeks)!.multiplier
+
+/** Points the current week is worth: base x the multiplier of the streak so far. */
+export const weekPointsFor = (weeks: number) => Math.round(POINTS_PER_WEEK * multiplierFor(weeks))
 
 export const levelIndexFor = (weeks: number) => LEVELS.findLastIndex((l) => weeks >= l.minWeeks)

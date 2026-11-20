@@ -1,58 +1,64 @@
-// Pure weekly-streak rules. The store calls these; `now` and day keys are always passed in.
-import { POINTS_PER_DAY, WEEKLY_MIN_DAYS, WEEK_BONUS, multiplierFor } from './rules'
+// Pure weekly-streak rules. The store calls these; `now`, day keys and amounts are always passed in.
+import { MIN_PURCHASE_USD, WEEKLY_MIN_DAYS, weekPointsFor } from './rules'
 import { weekKey, weeksBetween } from './dates'
 
 export type StreakStatus = 'active' | 'broken'
 
 export interface StreakState {
   weekStart: string // week the purchase days belong to (weekKey); '' until the first sync
-  weeks: number // completed weeks in the current streak
+  weeks: number // completed weeks in the current streak (a week counts as soon as its 3rd day lands)
   bestStreak: number
   purchaseDays: string[] // days of this week with a purchase (dayKey, America/Guayaquil), each once
   balance: number // redeemable points, never lost
-  history: { week: number; points: number }[]
+  history: { week: number; points: number }[] // points credited per week of the current streak
   status: StreakStatus
-  keptPoints: number // points credited when the streak broke (shown on the broken screen)
   brokenFromWeeks: number // streak length before it broke: tells what multiplier and level were lost
-  lastBonus: number
+  lastBonus: number // points credited by the last completed week
 }
 
-/** Points earned this week so far: per day with a purchase, capped at the minimum days. Credited when the week closes. */
-export const weekPoints = (s: StreakState) =>
-  Math.min(s.purchaseDays.length, WEEKLY_MIN_DAYS) * Math.round(POINTS_PER_DAY * multiplierFor(s.weeks))
+/** The current week already reached the minimum days (and was credited). */
+export const weekCompleted = (s: StreakState) => s.purchaseDays.length >= WEEKLY_MIN_DAYS
 
 export function reignite(s: StreakState): StreakState {
-  return { ...s, status: 'active', weeks: 0, purchaseDays: [], keptPoints: 0, brokenFromWeeks: 0, history: [] }
+  return { ...s, status: 'active', weeks: 0, purchaseDays: [], brokenFromWeeks: 0, history: [] }
 }
 
-/** Registers a purchase on `day`. A day that already has one returns the same state object (nothing to add). */
-export function registerPurchase(s: StreakState, day: string): StreakState {
-  if (s.purchaseDays.includes(day)) return s
-  // A purchase after a broken streak relights it from zero.
+export type PurchaseOutcome = 'below-min' | 'already-today' | 'counted' | 'week-completed'
+
+/**
+ * Registers a card purchase of `usd` on `day`.
+ * - Below MIN_PURCHASE_USD, or on a day that already has one: the state does not change.
+ * - The 3rd day of the week credits the week right away: weeks + 1 and POINTS_PER_WEEK x multiplier.
+ * - Days 4 to 7 only fill the row.
+ * A purchase after a broken streak relights it from zero.
+ */
+export function registerPurchase(s: StreakState, day: string, usd: number): { state: StreakState; outcome: PurchaseOutcome } {
+  if (usd < MIN_PURCHASE_USD) return { state: s, outcome: 'below-min' }
+  if (s.purchaseDays.includes(day)) return { state: s, outcome: 'already-today' }
   const base = s.status === 'broken' ? reignite(s) : s
-  return { ...base, purchaseDays: [...base.purchaseDays, day].sort() }
+  const state = { ...base, purchaseDays: [...base.purchaseDays, day].sort() }
+  if (state.purchaseDays.length !== WEEKLY_MIN_DAYS) return { state, outcome: 'counted' }
+  const points = weekPointsFor(base.weeks)
+  const weeks = base.weeks + 1
+  return {
+    state: {
+      ...state,
+      weeks,
+      bestStreak: Math.max(base.bestStreak, weeks),
+      balance: base.balance + points,
+      history: [...base.history, { week: weeks, points }],
+      lastBonus: points,
+    },
+    outcome: 'week-completed',
+  }
 }
 
+/** Ends the current week: a completed week just starts a new one; a short week breaks the streak (points kept). */
 export function closeWeek(s: StreakState): StreakState {
-  const days = s.purchaseDays.length
+  if (weekCompleted(s)) return { ...s, purchaseDays: [] }
   // An empty week on an already broken streak changes nothing (keeps what the broken screen shows).
-  if (s.status === 'broken' && days === 0) return s
-  const points = weekPoints(s)
-  if (days < WEEKLY_MIN_DAYS) {
-    // Points are kept; the streak, its multiplier and its level reset.
-    return { ...s, status: 'broken', weeks: 0, purchaseDays: [], balance: s.balance + points, keptPoints: points, brokenFromWeeks: s.weeks }
-  }
-  const weeks = s.weeks + 1
-  const bonus = Math.round(WEEK_BONUS * multiplierFor(weeks))
-  return {
-    ...s,
-    weeks,
-    bestStreak: Math.max(s.bestStreak, weeks),
-    purchaseDays: [],
-    balance: s.balance + points + bonus,
-    history: [...s.history, { week: weeks, points }],
-    lastBonus: bonus,
-  }
+  if (s.status === 'broken' && s.purchaseDays.length === 0) return s
+  return { ...s, status: 'broken', weeks: 0, purchaseDays: [], brokenFromWeeks: s.weeks }
 }
 
 /**

@@ -1,8 +1,9 @@
 // blu host home. Markup and copy mirror the prototype exactly; only the Blumi card reads from the store.
 // Everything else belongs to today's blu app: tapping it only shows a discreet toast.
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Screen, BLUMI_IMG } from '../components/shell'
+import { PaySheet } from '../components/PaySheet'
 import { Bell, CardIcon, Chevron, Defer, Doc, Flame, Grid, Home as HomeIcon, Lock, User, Wallet } from '../components/icons'
 import { simNow, useBlumiStore } from '../store/useBlumiStore'
 import { paymentDueLabel } from '../lib/dates'
@@ -34,8 +35,9 @@ function useHostTap() {
 export default function Home() {
   const clockOffset = useBlumiStore((s) => s.clockOffset)
   const { className: hostTap, ...tap } = useHostTap()
+  const [paying, setPaying] = useState(false)
   return (
-    <Screen id="screen-home" header={<BluTop />} footer={<BottomNav />}>
+    <Screen id="screen-home" header={<BluTop />} footer={<BottomNav onPay={() => setPaying(true)} />}>
       <div className="blu-body">
         <div className="section-label">Tus productos</div>
         <div className={`card-diners ${hostTap}`} {...tap}>
@@ -63,6 +65,7 @@ export default function Home() {
         <div className="section-label">Tu racha</div>
         <BlumiCard />
       </div>
+      {paying && <PaySheet onClose={() => setPaying(false)} />}
     </Screen>
   )
 }
@@ -91,13 +94,15 @@ function BluTop() {
   )
 }
 
-function BottomNav() {
+// The "d" button opens the simulated Diners payment.
+function BottomNav({ onPay }: { onPay: () => void }) {
   const { className: hostTap, ...tap } = useHostTap()
   return (
     <nav className="bottomnav">
       <div className="nav-i active"><HomeIcon />Inicio</div>
       <div className={`nav-i ${hostTap}`} {...tap}><Wallet />Billetera</div>
-      <div className="nav-d">d</div>
+      <div className="nav-d host-tap" role="button" tabIndex={0} aria-label="Pagar con Diners" onClick={onPay}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPay()}>d</div>
       <div className={`nav-i ${hostTap}`} {...tap}><Grid />Más</div>
     </nav>
   )

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
 import { WEEKLY_MIN_DAYS } from '../lib/rules'
-import { MERCHANTS, demoSeed } from '../lib/mockData'
+import { PAY_MERCHANTS, demoSeed } from '../lib/mockData'
 import { DAY_MS, dayKey, dayLabel, daysBetween, formatPts } from '../lib/dates'
 import { ROUTES, type RouteName, type RoutePath } from '../lib/routes'
 
@@ -23,20 +23,25 @@ export const simNow = (clockOffset: number) => new Date(Date.now() + clockOffset
 /** Today's day key on the simulated clock. */
 export const useToday = () => dayKey(simNow(useBlumiStore((s) => s.clockOffset)))
 
+/** Notification-style banner at the top of the phone; tapping it opens `to`. */
+export interface Banner { id: number; text: string; to: RoutePath | null }
+
 // Actions that move the story return where the app should go next (null = stay); screens navigate.
 interface BlumiStore extends engine.StreakState {
   clockOffset: number // days the demo clock is ahead of (or behind) the real one
   reminderSet: boolean
   toast: string | null
+  banner: Banner | null
   redeemedIds: string[] // rewards redeemed this session
-  registerPurchase: () => RoutePath | null
+  pay: (merchantId: string) => RoutePath | null
   advanceDay: () => RoutePath | null
-  closeWeek: () => RoutePath
+  closeWeek: () => RoutePath | null
   reignite: () => void
   setReminder: () => void
   redeemReward: (id: string, cost: number) => void
   showToast: (text: string) => void
   clearToast: () => void
+  clearBanner: () => void
   prepareFor: (route: RouteName) => void
   reset: () => void
   syncWeek: () => void
@@ -46,7 +51,7 @@ interface BlumiStore extends engine.StreakState {
 
 const pickStreak = (s: engine.StreakState): engine.StreakState => ({
   weekStart: s.weekStart, weeks: s.weeks, bestStreak: s.bestStreak, purchaseDays: s.purchaseDays, balance: s.balance,
-  history: s.history, status: s.status, keptPoints: s.keptPoints, brokenFromWeeks: s.brokenFromWeeks, lastBonus: s.lastBonus,
+  history: s.history, status: s.status, brokenFromWeeks: s.brokenFromWeeks, lastBonus: s.lastBonus,
 })
 
 // The demo story always starts in the current calendar week, on a simulated Thursday.
@@ -66,7 +71,11 @@ function advance(s: engine.StreakState, clockOffset: number, days: number) {
 const daysToNextWeek = (s: engine.StreakState, clockOffset: number) =>
   Math.max(1, 7 - daysBetween(s.weekStart, dayKey(simNow(clockOffset))))
 
-const resultRoute = (s: engine.StreakState): RoutePath => (s.status === 'broken' ? ROUTES.broken : ROUTES.weekDone)
+// Completed weeks are celebrated when their 3rd day lands; closing a week only matters if it broke the streak.
+const resultRoute = (s: engine.StreakState): RoutePath | null => (s.status === 'broken' ? ROUTES.broken : null)
+
+let bannerId = 0
+const banner = (text: string, to: RoutePath | null = null): Banner => ({ id: ++bannerId, text, to })
 
 export const useBlumiStore = create<BlumiStore>()(
   persist(
@@ -74,21 +83,24 @@ export const useBlumiStore = create<BlumiStore>()(
       ...seed(),
       reminderSet: false,
       toast: null,
+      banner: null,
       redeemedIds: [],
 
-      registerPurchase: () => {
+      // Simulated card payment on the simulated day. Returns /semana-completada when it completes the week;
+      // otherwise Blumi answers with a banner.
+      pay: (merchantId) => {
+        const merchant = PAY_MERCHANTS.find((m) => m.id === merchantId)!
         const now = simNow(get().clockOffset)
         const synced = engine.syncWeek(pickStreak(get()), now)
-        const next = engine.registerPurchase(synced, dayKey(now))
-        if (next === synced) {
-          set({ ...synced, toast: 'Hoy ya sumaste tu consumo' })
-          return null
+        const { state, outcome } = engine.registerPurchase(synced, dayKey(now), merchant.usd)
+        const days = state.purchaseDays.length
+        const banners: Record<Exclude<engine.PurchaseOutcome, 'week-completed'>, Banner> = {
+          'below-min': banner('Compra registrada, pero no suma a tu racha'),
+          'already-today': banner('Hoy ya sumaste, Blumi lo tiene', ROUTES.streak),
+          counted: banner(`¡Sumaste hoy! ${days < WEEKLY_MIN_DAYS ? `${days} de ${WEEKLY_MIN_DAYS}` : `Llevas ${days} días`}`, ROUTES.streak),
         }
-        const merchant = MERCHANTS[Math.floor(Math.random() * MERCHANTS.length)]
-        const days = next.purchaseDays.length
-        const progress = days < WEEKLY_MIN_DAYS ? `${days} de ${WEEKLY_MIN_DAYS} días` : `meta cumplida, llevas ${days} días`
-        set({ ...next, toast: `Consumo en ${merchant} · ${progress}` })
-        return ROUTES.streak
+        set({ ...state, banner: outcome === 'week-completed' ? null : banners[outcome] })
+        return outcome === 'week-completed' ? ROUTES.weekDone : null
       },
 
       advanceDay: () => {
@@ -119,20 +131,22 @@ export const useBlumiStore = create<BlumiStore>()(
 
       showToast: (toast) => set({ toast }),
       clearToast: () => set({ toast: null }),
+      clearBanner: () => set({ banner: null }),
 
       // Demo: rebuilds the story state a route needs, starting from the seed.
       prepareFor: (route) => {
-        if (route === 'weekDone' || route === 'broken') {
-          const s = seed()
-          // Completed week: buy today (3rd day). Broken week: stay at 2 days. Then move on to Monday.
-          const story = route === 'weekDone' ? engine.registerPurchase(s, dayKey(simNow(s.clockOffset))) : s
-          const { next, clockOffset } = advance(story, s.clockOffset, daysToNextWeek(story, s.clockOffset))
+        const s = seed()
+        // Completed week: buy today, the 3rd day.
+        if (route === 'weekDone') return set(engine.registerPurchase(s, dayKey(simNow(s.clockOffset)), PAY_MERCHANTS[0].usd).state)
+        // Broken: the week ends at 2 days.
+        if (route === 'broken') {
+          const { next, clockOffset } = advance(s, s.clockOffset, daysToNextWeek(s, s.clockOffset))
           return set({ ...next, clockOffset, reminderSet: false })
         }
-        if (get().status === 'broken' && route !== 'home') set(seed())
+        if (get().status === 'broken' && route !== 'home') set(s)
       },
 
-      reset: () => set({ ...seed(), reminderSet: false, toast: null, redeemedIds: [] }),
+      reset: () => set({ ...seed(), reminderSet: false, toast: null, banner: null, redeemedIds: [] }),
 
       // Called on startup: closes weeks that ended while the app was closed (see engine.syncWeek).
       syncWeek: () => set(engine.syncWeek(pickStreak(get()), simNow(get().clockOffset))),
@@ -150,7 +164,7 @@ export const useBlumiStore = create<BlumiStore>()(
     }),
     {
       name: 'blumi-demo',
-      version: 3, // bump when StreakState changes shape; older saves fall back to the seed
+      version: 4, // bump when StreakState changes shape; older saves fall back to the seed
       partialize: (s) => ({ ...pickStreak(s), clockOffset: s.clockOffset, reminderSet: s.reminderSet }),
     },
   ),

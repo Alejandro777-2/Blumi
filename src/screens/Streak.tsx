@@ -2,13 +2,14 @@ import { useNavigate } from 'react-router'
 import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { WeekGoal } from '../components/WeekGoal'
 import { useBlumiStore } from '../store/useBlumiStore'
-import { weekPoints } from '../lib/streakEngine'
-import { WEEKLY_MIN_DAYS, multiplierFor } from '../lib/rules'
+import { weekCompleted } from '../lib/streakEngine'
+import { WEEKLY_MIN_DAYS, multiplierFor, weekPointsFor } from '../lib/rules'
 import { ROUTES } from '../lib/routes'
 
 export default function Streak() {
   const state = useBlumiStore()
-  const { weeks, purchaseDays } = state
+  const { weeks, purchaseDays, lastBonus } = state
+  const completed = weekCompleted(state)
   const navigate = useNavigate()
   const left = WEEKLY_MIN_DAYS - purchaseDays.length
 
@@ -25,7 +26,10 @@ export default function Streak() {
       <WeekGoal />
 
       <div className="metrics">
-        <div className="metric"><div className="mlabel">Esta semana</div><div className="mval">{weekPoints(state)} pts</div></div>
+        <div className="metric">
+          <div className="mlabel">{completed ? 'Ganados esta semana' : 'Al cumplir la meta'}</div>
+          <div className="mval">+{completed ? lastBonus : weekPointsFor(weeks)} pts</div>
+        </div>
         <button className="metric" onClick={() => navigate(ROUTES.level)}>
           <div className="mlabel">Multiplicador</div><div className="mval accent">x{multiplierFor(weeks)}</div>
         </button>

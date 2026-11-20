@@ -510,6 +510,55 @@ button.metric{ cursor:pointer; }
 .sheet-detail{ margin-top:8px; font-size:13.5px; color:#fff; }
 .sheet-note{ margin-top:4px; font-size:12.5px; color:#9FB3C8; margin-bottom:16px; }
 
+/* ---- Pago simulado con Diners (botón "d") ---- */
+.pay-list{ display:flex; flex-direction:column; gap:8px; }
+.pay-item{
+  display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px;
+  border-radius:14px; text-align:left; color:#fff; cursor:pointer;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+}
+.pay-item .ic{
+  flex:none; width:36px; height:36px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(127,229,255,.12); color:var(--cyan-lt);
+}
+.pay-item .ic svg{ width:19px; height:19px; }
+.pay-name{ flex:1; display:flex; flex-direction:column; }
+.pay-name b{ font-family:var(--font-display); font-weight:700; font-size:15px; }
+.pay-name small{ font-size:12px; color:#9FB3C8; }
+.pay-amount{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--cyan-lt); }
+.pay-status{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:12px 0 8px; }
+.pay-status h3{ margin-top:14px; }
+.pay-spinner{
+  width:44px; height:44px; border-radius:50%;
+  border:3px solid rgba(127,229,255,.2); border-top-color:var(--cyan);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.pay-ok{
+  width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg,var(--cyan),#1b6fae); color:#fff;
+}
+.pay-ok svg{ width:22px; height:22px; }
+
+/* ---- Banner de Blumi (tipo notificación, dentro del teléfono) ---- */
+.blumi-banner{
+  position:absolute; top:50px; left:10px; right:10px; z-index:40;
+  display:flex; align-items:center; gap:12px; min-height:56px; padding:10px 14px;
+  border-radius:16px; text-align:left; cursor:pointer;
+  background:rgba(10,29,56,.94); border:1px solid rgba(127,229,255,.3);
+  color:#fff; box-shadow:0 14px 34px rgba(0,0,0,.35);
+  backdrop-filter:blur(8px);
+}
+.blumi-banner .badge{
+  flex:none; width:32px; height:32px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg,var(--cyan),#1b6fae); color:#fff;
+}
+.blumi-banner .badge svg{ width:17px; height:17px; }
+.banner-text{ display:flex; flex-direction:column; font-size:13.5px; line-height:1.35; }
+.banner-text b{ font-family:var(--font-display); font-weight:700; font-size:12px; color:var(--cyan-lt); letter-spacing:.3px; }
+
 /* ---- Pantalla de éxito del canje ---- */
 .redeem-success{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 28px 0; }
 .redeem-success h2{ font-family:var(--font-display); font-weight:700; font-size:20px; margin-top:14px; }
@@ -582,6 +631,8 @@ button.metric{ cursor:pointer; }
 @media (prefers-reduced-motion: reduce){
   .blumi, .halo{ animation:none !important; transition:none !important; }
   .blumi-card, .cta, .demo-switch button{ transition:none; }
+  .sheet{ animation:none; }
+  .pay-spinner{ animation-duration:3s; } /* still shows progress, without the fast spin */
 }
 
 /* ---------- Sin marco: teléfono real (<=480px) o teléfono en horizontal ----------

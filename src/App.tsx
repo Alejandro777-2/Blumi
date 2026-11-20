@@ -2,7 +2,9 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { NavDirContext, Toast, type NavDir } from './components/shell'
+import { BlumiBanner } from './components/BlumiBanner'
 import { useBlumiStore, useToday } from './store/useBlumiStore'
+import { weekCompleted } from './lib/streakEngine'
 import { LEVELS, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor } from './lib/rules'
 import { dayLabel } from './lib/dates'
 import { BASE_STATE, ROUTES, type RouteName } from './lib/routes'
@@ -56,6 +58,7 @@ function AppShell() {
           <div className="phone-slot" style={framed ? { width: PHONE_W * scale, height: PHONE_H * scale } : undefined}>
             <div className="phone" style={framed ? { transform: `scale(${scale})` } : undefined}>
               <AnimatedRoutes />
+              <BlumiBanner />
               <Toast />
             </div>
           </div>
@@ -71,7 +74,7 @@ function AnimatedRoutes() {
   const location = useLocation()
   const dir: NavDir = useNavigationType() === 'POP' ? 'back' : 'forward'
   const broken = useBlumiStore((s) => s.status === 'broken')
-  const weekJustCompleted = useBlumiStore((s) => s.status === 'active' && s.lastBonus > 0)
+  const weekJustCompleted = useBlumiStore((s) => s.status === 'active' && weekCompleted(s))
 
   return (
     <NavDirContext.Provider value={dir}>
@@ -126,7 +129,7 @@ function DemoSheet() {
 
 // Pitch helper: jump between states and drive the streak by hand.
 function DemoControls() {
-  const { weeks, purchaseDays, prepareFor, registerPurchase, advanceDay, closeWeek, reset } = useBlumiStore()
+  const { weeks, purchaseDays, prepareFor, advanceDay, closeWeek, reset } = useBlumiStore()
   const today = useToday()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -144,7 +147,6 @@ function DemoControls() {
         ))}
       </div>
       <div className="demo-switch actions">
-        <button onClick={() => go(registerPurchase())}>+ Registrar consumo</button>
         <button onClick={() => go(advanceDay())}>Avanzar un día</button>
         <button onClick={() => go(closeWeek())}>Cerrar semana</button>
         <button onClick={() => { reset(); navigate(ROUTES.home) }}>Resetear</button>
