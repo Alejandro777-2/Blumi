@@ -6,7 +6,6 @@ export const PHONE_H = 844
 // Keep in sync with the media queries in styles/blumi.css.
 /** Real phone (≤480px) or phone in landscape: no frame, app fills the viewport. */
 export const UNFRAMED_QUERY = '(max-width: 480px), (orientation: landscape) and (max-height: 499px)'
-export const DESKTOP_QUERY = '(min-width: 1024px)'
 
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(

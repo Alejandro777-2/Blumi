@@ -70,9 +70,9 @@ export default function Home() {
   )
 }
 
-// Triple tap on the logo turns on the hidden demo panel (for pitching from a phone).
+// Triple tap on the logo opens the hidden presenter mode (the way in on real phones, where there is no clock).
 function BluTop() {
-  const setDemoUi = useBlumiStore((s) => s.setDemoUi)
+  const openPresenter = useBlumiStore((s) => s.setPresenterOpen)
   const { className: hostTap, ...tap } = useHostTap()
   const taps = useRef<number[]>([])
   const onLogoTap = () => {
@@ -80,7 +80,7 @@ function BluTop() {
     taps.current = [...taps.current.filter((t) => now - t < 700), now]
     if (taps.current.length >= 3) {
       taps.current = []
-      setDemoUi({ enabled: true, open: true })
+      openPresenter(true)
     }
   }
   return (

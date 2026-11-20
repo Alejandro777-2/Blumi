@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion'
 import { useNavigate } from 'react-router'
 import happy from '../assets/blumi/blumi-happy.webp'
@@ -8,13 +8,22 @@ import { Back, Flame } from './icons'
 
 export const BLUMI_IMG = { happy, 'ember-out': emberOut }
 
+const PRESENTER_HOLD_MS = 1500
+
 // Fake iOS status bar: only visible inside the desktop frame (hidden on real phones via CSS).
-export const StatusBar = () => (
-  <div className="statusbar">
-    <span>9:41</span>
-    <div className="dots"><span /><span /><span /></div>
-  </div>
-)
+// Holding the clock for 1.5 s opens the hidden presenter mode.
+export function StatusBar() {
+  const open = useBlumiStore((s) => s.setPresenterOpen)
+  const timer = useRef<number>()
+  const cancel = () => window.clearTimeout(timer.current)
+  return (
+    <div className="statusbar">
+      <span className="clock" onPointerDown={() => { cancel(); timer.current = window.setTimeout(() => open(true), PRESENTER_HOLD_MS) }}
+        onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel} onContextMenu={(e) => e.preventDefault()}>9:41</span>
+      <div className="dots"><span /><span /><span /></div>
+    </div>
+  )
+}
 
 /** Push (forward) or pop (back) navigation; App sets it from the router. */
 export type NavDir = 'forward' | 'back'

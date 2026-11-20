@@ -41,7 +41,6 @@ input, select, textarea{ font-size:max(16px, 1em); } /* < 16px makes iOS zoom in
 
 /* ---------- Layout ----------
    Framed (default, 481px+): phone frame centered, scaled to fit by useFitScale (src/lib/layout.ts).
-   1024px+: demo panel to the right of the frame.
    Unframed (phone <=480px or landscape < 500px tall): see media query at the end. */
 .app{
   height:100vh; height:100dvh;
@@ -72,6 +71,8 @@ input, select, textarea{ font-size:max(16px, 1em); } /* < 16px makes iOS zoom in
   position:absolute; top:0; left:0; right:0; z-index:20;
   pointer-events:none;
 }
+/* The clock is the hidden presenter-mode handle (1.5 s press); the rest of the bar ignores taps */
+.statusbar .clock{ pointer-events:auto; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .statusbar .dots{ display:flex; gap:5px; align-items:center; }
 .statusbar .dots span{ width:15px; height:9px; border-radius:2px; background:currentColor; opacity:.85; }
 
@@ -510,6 +511,15 @@ button.metric{ cursor:pointer; }
 .sheet-detail{ margin-top:8px; font-size:13.5px; color:#fff; }
 .sheet-note{ margin-top:4px; font-size:12.5px; color:#9FB3C8; margin-bottom:16px; }
 
+/* ---- Modo presentador (oculto) ---- */
+.sheet-backdrop.presenter{ z-index:50; }
+.presenter-actions{ display:flex; flex-direction:column; gap:8px; }
+.presenter-actions button{
+  min-height:44px; padding:10px 14px; border-radius:12px; text-align:left; cursor:pointer;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  color:var(--cyan-lt); font-family:var(--font-display); font-weight:700; font-size:14px;
+}
+
 /* ---- Pago simulado con Diners (botón "d") ---- */
 .pay-list{ display:flex; flex-direction:column; gap:8px; }
 .pay-item{
@@ -598,31 +608,6 @@ button.metric{ cursor:pointer; }
   box-shadow:0 14px 34px rgba(0,0,0,.4);
 }
 
-/* ---------- Panel de demo (fuera del teléfono) ---------- */
-.demo-panel{ flex:none; width:300px; display:flex; flex-direction:column; gap:12px; }
-.demo-label{ font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#6b85a3; }
-.demo-switch{ display:flex; flex-wrap:wrap; gap:8px; background:rgba(255,255,255,.05); padding:6px; border-radius:14px; border:1px solid rgba(255,255,255,.08); }
-.demo-switch button{
-  min-height:44px;
-  font-family:var(--font-body); font-weight:600; font-size:13px;
-  padding:9px 16px; border-radius:10px; border:none; cursor:pointer;
-  background:transparent; color:#9fb3c8; transition:all .15s ease;
-}
-.demo-switch button.active{ background:var(--cyan); color:var(--navy); }
-.demo-switch.actions button{ color:var(--cyan-lt); }
-.demo-sheet{
-  position:fixed; left:0; right:0; bottom:0; z-index:100;
-  padding:0 16px calc(12px + env(safe-area-inset-bottom));
-  background:rgba(10,20,36,.97); border-top:1px solid rgba(127,229,255,.25);
-  border-radius:18px 18px 0 0; box-shadow:0 -12px 30px rgba(0,0,0,.5);
-}
-.sheet-handle, .sheet-hide{
-  width:100%; min-height:44px; background:none; border:0; cursor:pointer;
-  color:#9fb3c8; font-weight:600; font-size:13px; letter-spacing:1px; text-transform:uppercase;
-}
-.sheet-hide{ color:#6b85a3; text-transform:none; letter-spacing:0; }
-.sheet-body{ display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow-y:auto; }
-
 /* ---------- Animaciones ---------- */
 @keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
 @keyframes float-sad{ 0%,100%{ transform:translateY(0) rotate(-1deg); } 50%{ transform:translateY(5px) rotate(1deg); } }
@@ -630,7 +615,7 @@ button.metric{ cursor:pointer; }
 
 @media (prefers-reduced-motion: reduce){
   .blumi, .halo{ animation:none !important; transition:none !important; }
-  .blumi-card, .cta, .demo-switch button{ transition:none; }
+  .blumi-card, .cta{ transition:none; }
   .sheet{ animation:none; }
   .pay-spinner{ animation-duration:3s; } /* still shows progress, without the fast spin */
 }

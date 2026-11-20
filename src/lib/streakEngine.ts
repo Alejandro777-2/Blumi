@@ -53,6 +53,17 @@ export function registerPurchase(s: StreakState, day: string, usd: number): { st
   }
 }
 
+/**
+ * Demo helper: replaces this week's days with `days`, undoing the week's credit first if it had one,
+ * then replaying them (so the credit is applied again only if they reach the minimum).
+ */
+export function setWeekDays(s: StreakState, days: string[]): StreakState {
+  const base = weekCompleted(s)
+    ? { ...s, weeks: s.weeks - 1, balance: s.balance - s.lastBonus, history: s.history.slice(0, -1), purchaseDays: [] }
+    : { ...s, purchaseDays: [] }
+  return days.reduce<StreakState>((acc, d) => registerPurchase(acc, d, Infinity).state, base)
+}
+
 /** Ends the current week: a completed week just starts a new one; a short week breaks the streak (points kept). */
 export function closeWeek(s: StreakState): StreakState {
   if (weekCompleted(s)) return { ...s, purchaseDays: [] }

@@ -3,21 +3,10 @@ import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
 import { WEEKLY_MIN_DAYS } from '../lib/rules'
 import { PAY_MERCHANTS, demoSeed } from '../lib/mockData'
-import { DAY_MS, dayKey, dayLabel, daysBetween, formatPts } from '../lib/dates'
-import { ROUTES, type RouteName, type RoutePath } from '../lib/routes'
+import { DAY_MS, addDays, dayKey, dayLabel, daysBetween, formatPts } from '../lib/dates'
+import { ROUTES, type RoutePath } from '../lib/routes'
 
-// Demo panel visibility lives in sessionStorage: per tab, gone when the pitch tab closes.
-interface DemoUi { enabled: boolean; open: boolean }
-const DEMO_KEY = 'blumi-demo-ui'
-function readDemoUi(): DemoUi {
-  try {
-    return { enabled: false, open: true, ...JSON.parse(sessionStorage.getItem(DEMO_KEY) ?? '{}') }
-  } catch {
-    return { enabled: false, open: true }
-  }
-}
-
-/** Simulated "now": the real clock shifted by the demo panel's whole days. Use it instead of Date.now(). */
+/** Simulated "now": the real clock shifted by the presenter's whole days. Use it instead of Date.now(). */
 export const simNow = (clockOffset: number) => new Date(Date.now() + clockOffset * DAY_MS)
 
 /** Today's day key on the simulated clock. */
@@ -42,11 +31,13 @@ interface BlumiStore extends engine.StreakState {
   showToast: (text: string) => void
   clearToast: () => void
   clearBanner: () => void
-  prepareFor: (route: RouteName) => void
+  // Hidden presenter mode (long press on the clock, triple tap on the logo, or ?demo=1)
+  presenterOpen: boolean
+  setPresenterOpen: (open: boolean) => void
+  leaveAtTwoOfThree: () => RoutePath
+  breakStreak: () => RoutePath
   reset: () => void
   syncWeek: () => void
-  demoUi: DemoUi
-  setDemoUi: (patch: Partial<DemoUi>) => void
 }
 
 const pickStreak = (s: engine.StreakState): engine.StreakState => ({
@@ -113,8 +104,9 @@ export const useBlumiStore = create<BlumiStore>()(
       closeWeek: () => {
         const s = get()
         const { next, clockOffset } = advance(s, s.clockOffset, daysToNextWeek(s, s.clockOffset))
-        set({ ...next, clockOffset })
-        return resultRoute(next)
+        const route = resultRoute(next)
+        set({ ...next, clockOffset, toast: route ? null : `Semana cerrada. Hoy es ${dayLabel(dayKey(simNow(clockOffset)))}` })
+        return route
       },
 
       reignite: () => set({ ...engine.reignite(pickStreak(get())), reminderSet: false }),
@@ -133,34 +125,36 @@ export const useBlumiStore = create<BlumiStore>()(
       clearToast: () => set({ toast: null }),
       clearBanner: () => set({ banner: null }),
 
-      // Demo: rebuilds the story state a route needs, starting from the seed.
-      prepareFor: (route) => {
-        const s = seed()
-        // Completed week: buy today, the 3rd day.
-        if (route === 'weekDone') return set(engine.registerPurchase(s, dayKey(simNow(s.clockOffset)), PAY_MERCHANTS[0].usd).state)
-        // Broken: the week ends at 2 days.
-        if (route === 'broken') {
-          const { next, clockOffset } = advance(s, s.clockOffset, daysToNextWeek(s, s.clockOffset))
-          return set({ ...next, clockOffset, reminderSet: false })
+      presenterOpen: false,
+      setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
+
+      // Puts this week back at "2 de 3": clock on Thursday, purchases Monday and Wednesday (Tuesday missed).
+      // A credit already given this week is undone; a broken streak is relit from zero.
+      leaveAtTwoOfThree: () => {
+        const s = get()
+        const thursday = addDays(s.weekStart, 3)
+        const clockOffset = s.clockOffset + daysBetween(dayKey(simNow(s.clockOffset)), thursday)
+        const base = s.status === 'broken' ? engine.reignite(pickStreak(s)) : pickStreak(s)
+        set({ ...engine.setWeekDays(base, [s.weekStart, addDays(s.weekStart, 2)]), clockOffset, reminderSet: false })
+        return ROUTES.streak
+      },
+
+      // Ends weeks until the streak breaks: a short week breaks it at once; a completed one needs an empty week after it.
+      breakStreak: () => {
+        const s = get()
+        let { clockOffset } = s
+        let next: engine.StreakState = pickStreak(s)
+        while (next.status !== 'broken') {
+          ;({ next, clockOffset } = advance(next, clockOffset, daysToNextWeek(next, clockOffset)))
         }
-        if (get().status === 'broken' && route !== 'home') set(s)
+        set({ ...next, clockOffset, reminderSet: false })
+        return ROUTES.broken
       },
 
       reset: () => set({ ...seed(), reminderSet: false, toast: null, banner: null, redeemedIds: [] }),
 
       // Called on startup: closes weeks that ended while the app was closed (see engine.syncWeek).
       syncWeek: () => set(engine.syncWeek(pickStreak(get()), simNow(get().clockOffset))),
-
-      demoUi: readDemoUi(),
-      setDemoUi: (patch) => {
-        const demoUi = { ...get().demoUi, ...patch }
-        try {
-          sessionStorage.setItem(DEMO_KEY, JSON.stringify(demoUi))
-        } catch {
-          // storage blocked (private mode): keep it in memory only
-        }
-        set({ demoUi })
-      },
     }),
     {
       name: 'blumi-demo',

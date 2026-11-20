@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { SCREENS, VIEWPORTS } from './viewports'
+import { openScreen } from './helpers'
 
 const MAX_DIFF = 0.005 // vs baseline at 390x844
 // Baselines were captured on Thursday 29 Oct 2026; freezing the clock keeps date labels identical on any day.
@@ -21,7 +22,7 @@ for (const [width, height] of VIEWPORTS) {
       const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
       const page = await ctx.newPage()
       await page.clock.setFixedTime(FIXED_NOW)
-      await page.goto(`/?screen=${id}`, { waitUntil: 'networkidle' })
+      await openScreen(page, id)
       await page.evaluate(() => document.fonts.ready)
       await page.waitForTimeout(400)
 

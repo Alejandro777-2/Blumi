@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { closeWeek, redeem, reignite, registerPurchase, syncWeek, weekCompleted, type StreakState } from './streakEngine'
+import { closeWeek, redeem, reignite, registerPurchase, setWeekDays, syncWeek, weekCompleted, type StreakState } from './streakEngine'
 import { DAYS_IN_WEEK, LEVELS, MIN_PURCHASE_USD, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor, weekPointsFor } from './rules'
 import { demoSeed } from './mockData'
 import { addDays, dayKey, formatPts, paymentDueLabel, weekDays, weekRangeLabel, weekStart } from './dates'
@@ -65,6 +65,19 @@ describe('the 3rd day credits the week right away', () => {
   it(`purchases under $${MIN_PURCHASE_USD} are registered but do not count`, () => {
     expect(registerPurchase(SEED, day(3), MIN_PURCHASE_USD - 0.01)).toEqual({ state: SEED, outcome: 'below-min' })
     expect(registerPurchase(SEED, day(3), MIN_PURCHASE_USD).outcome).toBe('week-completed')
+  })
+})
+
+describe('setWeekDays (presenter "Dejar en 2 de 3")', () => {
+  it('undoes the credit of a completed week and replays the days', () => {
+    const done = withDays(SEED, 4)
+    const two = setWeekDays(done, [day(0), day(2)])
+    expect(two).toEqual({ ...SEED, lastBonus: done.lastBonus })
+    expect(weekCompleted(two)).toBe(false)
+  })
+
+  it('reaching the minimum again credits it once', () => {
+    expect(setWeekDays(SEED, [day(0), day(1), day(2)])).toEqual(withDays(SEED, 3))
   })
 })
 

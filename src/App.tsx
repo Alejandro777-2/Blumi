@@ -3,12 +3,11 @@ import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { NavDirContext, Toast, type NavDir } from './components/shell'
 import { BlumiBanner } from './components/BlumiBanner'
-import { useBlumiStore, useToday } from './store/useBlumiStore'
+import { PresenterSheet } from './components/PresenterSheet'
+import { useBlumiStore } from './store/useBlumiStore'
 import { weekCompleted } from './lib/streakEngine'
-import { LEVELS, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor } from './lib/rules'
-import { dayLabel } from './lib/dates'
-import { BASE_STATE, ROUTES, type RouteName } from './lib/routes'
-import { DESKTOP_QUERY, PHONE_H, PHONE_W, UNFRAMED_QUERY, useFitScale, useMediaQuery } from './lib/layout'
+import { BASE_STATE, ROUTES } from './lib/routes'
+import { PHONE_H, PHONE_W, UNFRAMED_QUERY, useFitScale, useMediaQuery } from './lib/layout'
 import Home from './screens/Home'
 import Streak from './screens/Streak'
 import Progress from './screens/Progress'
@@ -17,22 +16,11 @@ import StreakBroken from './screens/StreakBroken'
 import Rewards from './screens/Rewards'
 import Level from './screens/Level'
 
-const LABELS: Record<RouteName, string> = {
-  home: 'Entrada blu', streak: 'Racha activa', progress: 'Progreso', weekDone: 'Semana completada',
-  broken: 'Racha rota', rewards: 'Recompensas', level: 'Nivel',
-}
-
-/** `?demo=1` shows the demo panel on phones; `?screen=<name>` opens a screen with its story state (pitch links, tests). */
+/** On startup: close weeks that ended while the app was closed; `?demo=1` opens the presenter mode. */
 export function applyUrlParams() {
-  const params = new URLSearchParams(window.location.search)
-  const { setDemoUi, prepareFor, syncWeek } = useBlumiStore.getState()
+  const { setPresenterOpen, syncWeek } = useBlumiStore.getState()
   syncWeek()
-  if (params.get('demo') === '1') setDemoUi({ enabled: true })
-  const screen = params.get('screen') as RouteName | null
-  if (screen && screen in ROUTES) {
-    prepareFor(screen)
-    window.location.hash = ROUTES[screen]
-  }
+  if (new URLSearchParams(window.location.search).get('demo') === '1') setPresenterOpen(true)
 }
 
 export default function App() {
@@ -43,10 +31,9 @@ export default function App() {
   )
 }
 
+// Everything happens inside the phone: screens, Blumi's banner, toasts and the hidden presenter mode.
 function AppShell() {
-  const demoEnabled = useBlumiStore((s) => s.demoUi.enabled)
   const framed = !useMediaQuery(UNFRAMED_QUERY)
-  const desktop = useMediaQuery(DESKTOP_QUERY) && framed
   const stageRef = useRef<HTMLDivElement>(null)
   const scale = useFitScale(stageRef, framed)
 
@@ -60,10 +47,10 @@ function AppShell() {
               <AnimatedRoutes />
               <BlumiBanner />
               <Toast />
+              <PresenterSheet />
             </div>
           </div>
         </div>
-        {desktop ? <aside className="demo-panel"><DemoControls /></aside> : demoEnabled && <DemoSheet />}
       </div>
       <StayInApp />
     </MotionConfig>
@@ -106,51 +93,4 @@ function StayInApp() {
     if ((location.state as Record<string, unknown> | null)?.[BASE_STATE]) navigate(ROUTES.home)
   }, [location, navigate])
   return null
-}
-
-// Phones and tablets: collapsible bottom sheet, only after ?demo=1 or a triple tap on the blu logo.
-function DemoSheet() {
-  const open = useBlumiStore((s) => s.demoUi.open)
-  const setDemoUi = useBlumiStore((s) => s.setDemoUi)
-  return (
-    <div className="demo-sheet">
-      <button className="sheet-handle" aria-expanded={open} onClick={() => setDemoUi({ open: !open })}>
-        Demo {open ? '▾' : '▴'}
-      </button>
-      {open && (
-        <div className="sheet-body">
-          <DemoControls />
-          <button className="sheet-hide" onClick={() => setDemoUi({ enabled: false })}>Ocultar panel de demo</button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// Pitch helper: jump between states and drive the streak by hand.
-function DemoControls() {
-  const { weeks, purchaseDays, prepareFor, advanceDay, closeWeek, reset } = useBlumiStore()
-  const today = useToday()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const go = (to: string | null) => to && navigate(to)
-  return (
-    <>
-      <div className="demo-label">Demo · toca para cambiar de pantalla</div>
-      <div className="demo-label">
-        Hoy {dayLabel(today)} · {purchaseDays.length} días (mín. {WEEKLY_MIN_DAYS}) · x{multiplierFor(weeks)} · {LEVELS[levelIndexFor(weeks)].name}
-      </div>
-      <div className="demo-switch">
-        {(Object.keys(ROUTES) as RouteName[]).map((name) => (
-          <button key={name} className={ROUTES[name] === pathname ? 'active' : ''}
-            onClick={() => { prepareFor(name); navigate(ROUTES[name]) }}>{LABELS[name]}</button>
-        ))}
-      </div>
-      <div className="demo-switch actions">
-        <button onClick={() => go(advanceDay())}>Avanzar un día</button>
-        <button onClick={() => go(closeWeek())}>Cerrar semana</button>
-        <button onClick={() => { reset(); navigate(ROUTES.home) }}>Resetear</button>
-      </div>
-    </>
-  )
 }

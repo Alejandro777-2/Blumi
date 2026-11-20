@@ -1,19 +1,8 @@
 // Purchase inside the app: "d" → Pagar con Diners → processing → approved → Blumi reacts.
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { hashPath as path, pay, presenter } from './helpers'
 
 test.use({ reducedMotion: 'reduce' })
-
-const path = (page: Page) => page.evaluate(() => window.location.hash.slice(1) || '/')
-
-async function pay(page: Page, merchant: string) {
-  await page.locator('.nav-d').click()
-  const sheet = page.getByRole('dialog', { name: 'Pagar con Diners (simulación)' })
-  await expect(sheet).toBeVisible()
-  await sheet.locator('.pay-item', { hasText: merchant }).click()
-  await expect(sheet.getByRole('heading', { name: 'Procesando' })).toBeVisible()
-  await expect(sheet.getByRole('heading', { name: 'Pago aprobado' })).toBeVisible({ timeout: 3000 })
-  await expect(sheet).toBeHidden({ timeout: 3000 })
-}
 
 test('the 3rd day of the week goes to /semana-completada and credits it; a 2nd purchase today does not', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -36,11 +25,10 @@ test('the 3rd day of the week goes to /semana-completada and credits it; a 2nd p
 })
 
 test('a counted day shows the banner, which opens /racha', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 900 }) // demo panel visible to move the clock
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await pay(page, 'Café')
-  await page.goto('/#/')
-  await page.locator('.demo-panel button', { hasText: 'Avanzar un día' }).click()
+  await presenter(page, 'Avanzar un día') // Friday
   await pay(page, 'Cine')
   const banner = page.locator('.blumi-banner')
   await expect(banner).toHaveAccessibleName('Blumi: ¡Sumaste hoy! Llevas 4 días')
