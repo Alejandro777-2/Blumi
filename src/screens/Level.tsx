@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router'
+import { ROUTES } from '../lib/routes'
 import { Screen, BlumiMascot } from '../components/shell'
 import { Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
@@ -5,7 +7,8 @@ import { LEVELS, levelIndexFor, multiplierFor } from '../lib/rules'
 import { LEVEL_PERKS } from '../lib/mockData'
 
 export default function Level() {
-  const { weeks, goTo } = useBlumiStore()
+  const { weeks } = useBlumiStore()
+  const navigate = useNavigate()
   const index = levelIndexFor(weeks)
   const level = LEVELS[index]
   const next = LEVELS[index + 1]
@@ -13,7 +16,7 @@ export default function Level() {
   const mult = multiplierFor(weeks)
 
   return (
-    <Screen id="screen-level" title="Mi nivel" back="streak">
+    <Screen id="screen-level" title="Mi nivel">
       <div className="stage">
         <BlumiMascot mood="happy" small />
       </div>
@@ -43,7 +46,7 @@ export default function Level() {
         ))}
       </ul>
 
-      <button className="cta" onClick={() => goTo('rewards')}>Ver recompensas del nivel</button>
+      <button className="cta" onClick={() => navigate(ROUTES.rewards)}>Ver recompensas del nivel</button>
     </Screen>
   )
 }

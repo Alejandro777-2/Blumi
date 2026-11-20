@@ -1,10 +1,13 @@
 // blu host home. Markup and copy mirror the prototype exactly; only the Blumi card reads from the store.
+// Everything else belongs to today's blu app: tapping it only shows a discreet toast.
 import { useRef } from 'react'
+import { useNavigate } from 'react-router'
 import { Screen, BLUMI_IMG } from '../components/shell'
 import { Bell, CardIcon, Chevron, Defer, Doc, Flame, Grid, Home as HomeIcon, Lock, User, Wallet } from '../components/icons'
 import { simNow, useBlumiStore } from '../store/useBlumiStore'
 import { paymentDueLabel } from '../lib/dates'
 import { WEEKLY_MIN_DAYS } from '../lib/rules'
+import { ROUTES } from '../lib/routes'
 
 const SHORTCUTS = [
   { label: 'Datos de tarjeta', Icon: CardIcon },
@@ -13,13 +16,29 @@ const SHORTCUTS = [
   { label: 'Desactivar tarjeta', Icon: Lock },
 ]
 
+const HOST_FEATURE = 'Función de la app blu actual'
+
+/** Props that make a host element tappable (toast only, no navigation), with keyboard support. */
+function useHostTap() {
+  const showToast = useBlumiStore((s) => s.showToast)
+  const tap = () => showToast(HOST_FEATURE)
+  return {
+    role: 'button',
+    tabIndex: 0,
+    className: 'host-tap',
+    onClick: tap,
+    onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && tap(),
+  }
+}
+
 export default function Home() {
   const clockOffset = useBlumiStore((s) => s.clockOffset)
+  const { className: hostTap, ...tap } = useHostTap()
   return (
     <Screen id="screen-home" header={<BluTop />} footer={<BottomNav />}>
       <div className="blu-body">
         <div className="section-label">Tus productos</div>
-        <div className="card-diners">
+        <div className={`card-diners ${hostTap}`} {...tap}>
           <div className="card-diners-head">
             <div className="chip" />
             <div>
@@ -34,7 +53,7 @@ export default function Home() {
         <div className="section-label">Atajos principales</div>
         <div className="atajos">
           {SHORTCUTS.map(({ label, Icon }) => (
-            <div className="atajo" key={label}>
+            <div className={`atajo ${hostTap}`} key={label} {...tap} aria-label={label}>
               <div className="ic"><Icon /></div>
               <span>{label}</span>
             </div>
@@ -51,6 +70,7 @@ export default function Home() {
 // Triple tap on the logo turns on the hidden demo panel (for pitching from a phone).
 function BluTop() {
   const setDemoUi = useBlumiStore((s) => s.setDemoUi)
+  const { className: hostTap, ...tap } = useHostTap()
   const taps = useRef<number[]>([])
   const onLogoTap = () => {
     const now = Date.now()
@@ -63,24 +83,31 @@ function BluTop() {
   return (
     <div className="blu-top">
       <div className="blu-logo" onClick={onLogoTap}>blu</div>
-      <div className="blu-top-icons"><Bell /><User /></div>
+      <div className="blu-top-icons">
+        <span className={hostTap} {...tap} aria-label="Notificaciones"><Bell /></span>
+        <span className={hostTap} {...tap} aria-label="Perfil"><User /></span>
+      </div>
     </div>
   )
 }
 
-const BottomNav = () => (
-  <nav className="bottomnav">
-    <div className="nav-i active"><HomeIcon />Inicio</div>
-    <div className="nav-i"><Wallet />Billetera</div>
-    <div className="nav-d">d</div>
-    <div className="nav-i"><Grid />Más</div>
-  </nav>
-)
+function BottomNav() {
+  const { className: hostTap, ...tap } = useHostTap()
+  return (
+    <nav className="bottomnav">
+      <div className="nav-i active"><HomeIcon />Inicio</div>
+      <div className={`nav-i ${hostTap}`} {...tap}><Wallet />Billetera</div>
+      <div className="nav-d">d</div>
+      <div className={`nav-i ${hostTap}`} {...tap}><Grid />Más</div>
+    </nav>
+  )
+}
 
 function BlumiCard() {
-  const { weeks, status, goTo } = useBlumiStore()
+  const { weeks, status } = useBlumiStore()
+  const navigate = useNavigate()
   const broken = status === 'broken'
-  const open = () => goTo(broken ? 'broken' : 'streak')
+  const open = () => navigate(broken ? ROUTES.broken : ROUTES.streak)
   const copy = broken
     ? { h3: 'Se apagó tu brasa', p: 'Tus puntos siguen contigo. Un consumo y Blumi vuelve a encenderse.' }
     : weeks === 0

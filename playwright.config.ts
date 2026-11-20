@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
-// Responsive checks against the production build. Uses the locally installed Chrome (no browser download).
+// E2E (navigation, consistency) and responsive checks against the production build. Uses the locally installed Chrome (no browser download).
 export default defineConfig({
   testDir: 'tests',
-  testMatch: 'responsive.spec.ts',
+  testMatch: '*.spec.ts',
   fullyParallel: true,
   reporter: 'list',
   globalTeardown: './tests/responsive-report.ts',

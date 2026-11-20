@@ -1,8 +1,9 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion'
+import { useNavigate } from 'react-router'
 import happy from '../assets/blumi/blumi-happy.webp'
 import emberOut from '../assets/blumi/blumi-ember-out.webp'
-import { useBlumiStore, type Screen as ScreenId } from '../store/useBlumiStore'
+import { useBlumiStore } from '../store/useBlumiStore'
 import { Back, Flame } from './icons'
 
 export const BLUMI_IMG = { happy, 'ember-out': emberOut }
@@ -15,45 +16,58 @@ export const StatusBar = () => (
   </div>
 )
 
+/** Push (forward) or pop (back) navigation; App sets it from the router. */
+export type NavDir = 'forward' | 'back'
+export const NavDirContext = createContext<NavDir>('forward')
+
+// Push slides in from the right, pop from the left: 180 ms in + 100 ms out.
+const slide: Variants = {
+  enter: (dir: NavDir) => ({ opacity: 0, x: dir === 'back' ? -24 : 24, filter: 'saturate(1)' }),
+  exit: (dir: NavDir) => ({ opacity: 0, x: dir === 'back' ? 24 : -24, transition: { duration: 0.1 } }),
+}
+
 /**
  * One phone screen: fixed header, internally scrolling body, optional footer anchored at the bottom.
- * Product screens (navy Blumi world) pass `title` + `back`; the blu host passes its own `header`/`footer`.
+ * Product screens (navy Blumi world) pass `title`; the blu host passes its own `header`/`footer`.
  */
-export function Screen({ id, title, back, topRight, header, footer, desaturate = false, children }: {
+export function Screen({ id, title, product = title !== undefined, topRight, header, footer, desaturate = false, children }: {
   id: string
   title?: string
-  back?: ScreenId
+  product?: boolean // navy Blumi world; defaults to true when there is a title
   topRight?: ReactNode
   header?: ReactNode
   footer?: ReactNode
   desaturate?: boolean
   children: ReactNode
 }) {
-  const product = title !== undefined
   const reduce = useReducedMotion()
-  // Short fade/slide (180 ms in + 100 ms out); the broken screen cools down slowly instead of cutting.
+  const dir = useContext(NavDirContext)
+  // The broken screen cools down slowly instead of cutting.
   return (
     <motion.section
       id={id}
       className={product ? 'screen product' : 'screen'}
-      initial={reduce ? false : { opacity: 0, x: product ? 16 : -16, filter: 'saturate(1)' }}
+      variants={slide}
+      custom={dir}
+      initial={reduce ? false : 'enter'}
       animate={{ opacity: 1, x: 0, filter: desaturate ? 'saturate(0.7)' : 'saturate(1)' }}
-      exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.1 } }}
+      exit={reduce ? undefined : 'exit'}
       transition={reduce ? { duration: 0 } : { duration: 0.18, ease: 'easeOut', filter: { duration: 1.2, ease: 'easeInOut' } }}
     >
       <StatusBar />
-      {product ? <ProductTopBar title={title} back={back!}>{topRight}</ProductTopBar> : header}
+      {title !== undefined ? <ProductTopBar title={title}>{topRight}</ProductTopBar> : header}
       <div className="screen-body">{children}</div>
       {footer}
     </motion.section>
   )
 }
 
-function ProductTopBar({ title, back, children }: { title: string; back: ScreenId; children?: ReactNode }) {
-  const goTo = useBlumiStore((s) => s.goTo)
+// "<" goes to the previous screen in the history; the history base keeps it inside the app.
+function ProductTopBar({ title, children }: { title: string; children?: ReactNode }) {
+  const navigate = useNavigate()
   return (
     <div className="prod-top">
-      <button className="back" aria-label="Volver" onClick={() => goTo(back)}><Back /></button>
+      <button className="back" aria-label="Volver" onClick={() => navigate(-1)}><Back /></button>
       <div className="title">{title}</div>
       {children}
     </div>

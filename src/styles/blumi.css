@@ -105,6 +105,9 @@ input, select, textarea{ font-size:max(16px, 1em); } /* < 16px makes iOS zoom in
 .blu-logo{ font-family:var(--font-display); font-weight:700; font-size:30px; color:var(--navy); letter-spacing:-1px; }
 .blu-top-icons{ display:flex; gap:18px; color:var(--navy); }
 .blu-top-icons svg{ width:24px; height:24px; }
+/* Host elements (today's blu app) only show a toast when tapped; no visual change at rest */
+.host-tap{ cursor:pointer; }
+.blu-top-icons .host-tap{ display:flex; }
 
 .blu-body{ padding:0 22px 24px; }
 

@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router'
+import { ROUTES } from '../lib/routes'
 import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { Flame } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
@@ -6,7 +8,8 @@ import { WEEKLY_MIN_DAYS } from '../lib/rules'
 const VISIBLE_WEEKS = 6
 
 export default function Progress() {
-  const { weeks, bestStreak, history, goTo } = useBlumiStore()
+  const { weeks, bestStreak, history } = useBlumiStore()
+  const navigate = useNavigate()
   // Completed weeks plus the current one, last 6 only.
   const first = Math.max(1, weeks + 2 - VISIBLE_WEEKS)
   const dots = Array.from({ length: weeks + 2 - first }, (_, i) => first + i)
@@ -14,7 +17,7 @@ export default function Progress() {
   const max = Math.max(...recent.map((h) => h.points), 1) * 1.1
 
   return (
-    <Screen id="screen-progress" title="Mi progreso" back="streak">
+    <Screen id="screen-progress" title="Mi progreso">
       <div className="stage">
         <BlumiMascot mood="happy" small />
         <div className="streak-stat">
@@ -54,7 +57,7 @@ export default function Progress() {
           : <>{weeks} {weeks === 1 ? 'semana' : 'semanas'} sin apagarte. <b>Te faltan {bestStreak - weeks}</b> para tu mejor marca, ñaño.</>}
       </BlumiSays>
 
-      <button className="cta" onClick={() => goTo('rewards')}>Ver recompensas</button>
+      <button className="cta" onClick={() => navigate(ROUTES.rewards)}>Ver recompensas</button>
     </Screen>
   )
 }

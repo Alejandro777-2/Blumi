@@ -42,7 +42,7 @@ export default function Rewards() {
   }
 
   return (
-    <Screen id="screen-rewards" title={COPY.title} back="streak" topRight={<span className="pts-pill">{formatPts(balance)} pts</span>}>
+    <Screen id="screen-rewards" title={COPY.title} topRight={<span className="pts-pill">{formatPts(balance)} pts</span>}>
       <div className="featured">
         <div className="featured-text">
           <div className="eyebrow">{COPY.featuredEyebrow}</div>
@@ -165,7 +165,7 @@ function ConfirmSheet({ reward: r, balance, onConfirm, onCancel }: { reward: Rew
 
 function RedeemSuccess({ reward: r, code, onDone }: { reward: Reward; code: string; onDone: () => void }) {
   return (
-    <Screen id="screen-redeem-success">
+    <Screen id="screen-redeem-success" product>
       <div className="redeem-success">
         <BlumiSlot mood="happy" size={120} />
         <h2>{COPY.successTitle}</h2>

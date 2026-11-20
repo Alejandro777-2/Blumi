@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router'
+import { ROUTES } from '../lib/routes'
 import { Screen, BlumiMascot } from '../components/shell'
 import { Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
@@ -5,6 +7,7 @@ import { LEVELS, levelIndexFor, multiplierFor } from '../lib/rules'
 
 export default function StreakBroken() {
   const { keptPoints, brokenFromWeeks, reminderSet, reignite, setReminder } = useBlumiStore()
+  const navigate = useNavigate()
   const lostMultiplier = multiplierFor(brokenFromWeeks)
   const lostLevel = levelIndexFor(brokenFromWeeks)
   const lost = [
@@ -13,7 +16,7 @@ export default function StreakBroken() {
   ].filter(Boolean)
 
   return (
-    <Screen id="screen-broken" title="Mi racha" back="home" desaturate>
+    <Screen id="screen-broken" title="Mi racha" desaturate>
       <div className="stage">
         <BlumiMascot mood="ember-out" />
       </div>
@@ -30,7 +33,7 @@ export default function StreakBroken() {
         )}
       </div>
 
-      <button className="cta" onClick={reignite}>Encender de nuevo</button>
+      <button className="cta" onClick={() => { reignite(); navigate(ROUTES.home) }}>Encender de nuevo</button>
       <button className="cta ghost" onClick={setReminder} disabled={reminderSet}>
         {reminderSet ? 'Te lo recordamos mañana' : 'Recuérdame mañana'}
       </button>
