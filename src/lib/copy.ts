@@ -10,10 +10,10 @@ export const COPY = {
     subtitle: 'Se desbloquean con constancia, no con monto',
   },
   // {x} = pts que faltan, {n} = semanas de racha requeridas
-  almost: 'Te faltan {x} pts. Un café más y llegas.',
+  almost: 'Te faltan {x} pts. Cumple tu meta de esta semana y llegas.',
   lockedByStreak: 'Se desbloquea con {n} semanas en racha',
   lockedByPoints: 'Te faltan {x} pts',
-  noneAffordable: 'Aún no alcanzas ninguno. Un consumo esta semana y empiezas a sumar.',
+  noneAffordable: 'Aún no alcanzas ninguno. Cumple tu meta de esta semana y empiezas a sumar.',
   streakProgress: 'Racha: {have}/{need} semanas',
   // Flujo de canje
   confirmTitle: '¿Canjear {name}?',

@@ -9,7 +9,7 @@ Checks por celda: sin scroll horizontal · bottom nav (home) y teléfono dentro 
 | 320x568 | OK | OK | OK | OK | OK | OK | OK |
 | 360x640 | OK | OK | OK | OK | OK | OK | OK |
 | 375x667 | OK | OK | OK | OK | OK | OK | OK |
-| 390x844 | OK (Δ 0.143%) | OK (Δ 0.000%) | OK (Δ 0.153%) | OK (Δ 0.219%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK (Δ 0.153%) |
+| 390x844 | OK (Δ 0.143%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK (Δ 0.219%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK (Δ 0.000%) |
 | 412x915 | OK | OK | OK | OK | OK | OK | OK |
 | 430x932 | OK | OK | OK | OK | OK | OK | OK |
 | 768x1024 | OK | OK | OK | OK | OK | OK | OK |

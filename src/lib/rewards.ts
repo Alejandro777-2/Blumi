@@ -1,11 +1,7 @@
-// Reward catalog + state logic for the Recompensas screen. Mock data for the pitch.
+// Reward catalog + state logic for the Recompensas screen. Catalog is mock data for the pitch;
+// states follow the live balance and streak.
 import type { RewardIcon } from '../components/icons'
-
-/** Points earned per week of consistent use (mock, for "~N semanas" estimates). */
-export const PTS_POR_SEMANA = 240
-/** Current streak length in weeks (mock). ponytail: decoupled from store.weeks on purpose
- *  so the three reward states show at once in the demo — wire to the store if you want it live. */
-export const RACHA_ACTUAL_SEMANAS = 3
+import { weekPointsFor } from './rules'
 
 export type Categoria = 'comida' | 'entretenimiento' | 'pagos'
 export type RewardState = 'canjeable' | 'casi' | 'bloqueado'
@@ -29,22 +25,22 @@ export const REWARDS: Reward[] = [
   { id: 'recarga', titulo: 'Recarga de $5', subtitulo: 'Claro, Movistar o CNT', costoPts: 300, categoria: 'pagos', icono: 'phone' },
   { id: 'combo-snack', titulo: 'Combo snack', subtitulo: 'Cafetería U', costoPts: 350, categoria: 'comida', icono: 'bag' },
   { id: 'deuna', titulo: '10% en Deuna', subtitulo: 'Pagos', costoPts: 250, categoria: 'pagos', icono: 'tag' },
-  // Extras para mostrar los tres estados con 1.240 pts y racha 3:
-  { id: 'evento', titulo: 'Entrada a evento universitario', subtitulo: 'Aliados U', costoPts: 1400, categoria: 'entretenimiento', icono: 'tag' }, // casi
-  { id: 'combo-cine', titulo: 'Combo cine + snack', subtitulo: 'Cine aliado', costoPts: 500, categoria: 'entretenimiento', icono: 'film', requiereRachaSemanas: 4 }, // bloqueado por racha
-  { id: 'diners-exp', titulo: 'Experiencia Diners', subtitulo: 'Exclusivo', costoPts: 2000, categoria: 'pagos', icono: 'tag', requiereRachaSemanas: 8 }, // bloqueado por racha mayor
+  { id: 'evento', titulo: 'Entrada a evento universitario', subtitulo: 'Aliados U', costoPts: 1400, categoria: 'entretenimiento', icono: 'tag' },
+  // Streak rewards: unlocked by weeks in a row, not by spending
+  { id: 'combo-cine', titulo: 'Combo cine + snack', subtitulo: 'Cine aliado', costoPts: 500, categoria: 'entretenimiento', icono: 'film', requiereRachaSemanas: 4 },
+  { id: 'diners-exp', titulo: 'Experiencia Diners', subtitulo: 'Exclusivo', costoPts: 2000, categoria: 'pagos', icono: 'tag', requiereRachaSemanas: 8 },
 ]
 
-/** State of a reward given the live balance and current streak. */
-export function rewardState(r: Reward, balance: number, racha = RACHA_ACTUAL_SEMANAS): RewardState {
+/** State of a reward given the live balance and current streak (weeks). "Casi" = one more completed week reaches it. */
+export function rewardState(r: Reward, balance: number, racha: number): RewardState {
   const streakOk = r.requiereRachaSemanas == null || racha >= r.requiereRachaSemanas
   const falta = r.costoPts - balance
   if (!streakOk) return 'bloqueado'
   if (falta <= 0) return 'canjeable'
-  return falta <= PTS_POR_SEMANA ? 'casi' : 'bloqueado'
+  return falta <= weekPointsFor(racha) ? 'casi' : 'bloqueado'
 }
 
 const ORDER: Record<RewardState, number> = { canjeable: 0, casi: 1, bloqueado: 2 }
 /** Sort by state (canjeable → casi → bloqueado), stable within each. */
-export const byState = (balance: number, racha?: number) => (a: Reward, b: Reward) =>
+export const byState = (balance: number, racha: number) => (a: Reward, b: Reward) =>
   ORDER[rewardState(a, balance, racha)] - ORDER[rewardState(b, balance, racha)]

@@ -21,9 +21,9 @@ export const MULTIPLIER_TIERS = [
 
 /** Levels by completed weeks in the streak. Breaking the streak returns to the first level. */
 export const LEVELS = [
-  { name: 'Chispa', title: 'Chispa', minWeeks: 0 },
-  { name: 'Llama', title: 'Llama Azul', minWeeks: 2 },
-  { name: 'Fuego', title: 'Fuego', minWeeks: 12 },
+  { name: 'Chispa', minWeeks: 0 },
+  { name: 'Llama', minWeeks: 2 },
+  { name: 'Fuego', minWeeks: 12 },
 ]
 
 export const multiplierFor = (weeks: number) => MULTIPLIER_TIERS.find((t) => weeks >= t.minWeeks)!.multiplier

@@ -6,7 +6,7 @@ import { useBlumiStore } from '../store/useBlumiStore'
 import { formatPts } from '../lib/dates'
 import { COPY, t } from '../lib/copy'
 import {
-  REWARDS, RACHA_ACTUAL_SEMANAS, rewardState, byState,
+  REWARDS, rewardState, byState,
   type Reward, type RewardState,
 } from '../lib/rewards'
 
@@ -18,17 +18,17 @@ const randChunk = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Ma
 const genCode = () => `BLU-${randChunk()}-${randChunk()}`
 
 export default function Rewards() {
-  const { balance, redeemedIds, redeemReward } = useBlumiStore()
+  const { balance, weeks, redeemedIds, redeemReward } = useBlumiStore()
   const [view, setView] = useState<View>({ kind: 'grid' })
 
   const featured = REWARDS.find((r) => r.destacado)!
   const streakRewards = REWARDS.filter((r) => r.requiereRachaSemanas != null)
   const gridRewards = REWARDS
     .filter((r) => !r.destacado && r.requiereRachaSemanas == null)
-    .sort(byState(balance))
+    .sort(byState(balance, weeks))
 
   // 'canjeado' is a session overlay on top of the computed state.
-  const stateOf = (r: Reward): CardState => (redeemedIds.includes(r.id) ? 'canjeado' : rewardState(r, balance))
+  const stateOf = (r: Reward): CardState => (redeemedIds.includes(r.id) ? 'canjeado' : rewardState(r, balance, weeks))
   const noneAffordable = REWARDS.every((r) => stateOf(r) !== 'canjeable')
 
   const openConfirm = (reward: Reward) => setView({ kind: 'confirm', reward })
@@ -63,7 +63,7 @@ export default function Rewards() {
           </div>
           <div className="streak-row">
             {streakRewards.map((r) => (
-              <StreakCard key={r.id} reward={r} balance={balance} state={stateOf(r)} onRedeem={() => openConfirm(r)} />
+              <StreakCard key={r.id} reward={r} balance={balance} weeks={weeks} state={stateOf(r)} onRedeem={() => openConfirm(r)} />
             ))}
           </div>
         </section>
@@ -128,7 +128,7 @@ function RewardCard({ reward: r, balance, state, onRedeem }: { reward: Reward; b
   )
 }
 
-function StreakCard({ reward: r, balance, state, onRedeem }: { reward: Reward; balance: number; state: CardState; onRedeem: () => void }) {
+function StreakCard({ reward: r, balance, weeks, state, onRedeem }: { reward: Reward; balance: number; weeks: number; state: CardState; onRedeem: () => void }) {
   const Icon = RewardIcons[r.icono]
   const need = r.requiereRachaSemanas!
   const unlocked = state === 'canjeable'
@@ -141,7 +141,7 @@ function StreakCard({ reward: r, balance, state, onRedeem }: { reward: Reward; b
       </div>
       <b>{r.titulo}</b>
       <small>{r.subtitulo}</small>
-      <span className="streak-prog">{t(COPY.streakProgress, { have: RACHA_ACTUAL_SEMANAS, need })}</span>
+      <span className="streak-prog">{t(COPY.streakProgress, { have: Math.min(weeks, need), need })}</span>
       <span className={`cost st-${state}`}>{state === 'canjeado' ? COPY.redeemed : `${formatPts(r.costoPts)} pts`}</span>
     </button>
   )

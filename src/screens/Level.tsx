@@ -22,7 +22,7 @@ export default function Level() {
       </div>
 
       <div className="level-head">
-        <h2>{level.title}</h2>
+        <h2>{level.name}</h2>
         <div className="level-sub">Nivel {index + 1} · x{mult} puntos</div>
       </div>
 
@@ -41,7 +41,7 @@ export default function Level() {
       </div>
 
       <ul className="perks">
-        {[`x${mult} puntos en cada consumo`, ...LEVEL_PERKS].map((p) => (
+        {[`x${mult} en los puntos de cada semana cumplida`, ...LEVEL_PERKS].map((p) => (
           <li key={p}><Check />{p}</li>
         ))}
       </ul>

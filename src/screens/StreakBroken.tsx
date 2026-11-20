@@ -13,7 +13,7 @@ export default function StreakBroken() {
   const lostLevel = levelIndexFor(brokenFromWeeks)
   const lost = [
     lostMultiplier > multiplierFor(0) && `tu multiplicador x${lostMultiplier}`,
-    lostLevel > 0 && `tu nivel ${LEVELS[lostLevel].title}`,
+    lostLevel > 0 && `tu nivel ${LEVELS[lostLevel].name}`,
   ].filter(Boolean)
 
   return (

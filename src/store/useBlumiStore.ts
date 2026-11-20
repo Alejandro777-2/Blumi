@@ -2,7 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
 import { WEEKLY_MIN_DAYS } from '../lib/rules'
-import { PAY_MERCHANTS, demoSeed } from '../lib/mockData'
+import { PAY_MERCHANTS } from '../lib/mockData'
+import { demoSeed } from '../lib/seed'
 import { DAY_MS, addDays, dayKey, dayLabel, daysBetween, formatPts } from '../lib/dates'
 import { ROUTES, type RoutePath } from '../lib/routes'
 
@@ -158,7 +159,7 @@ export const useBlumiStore = create<BlumiStore>()(
     }),
     {
       name: 'blumi-demo',
-      version: 4, // bump when StreakState changes shape; older saves fall back to the seed
+      version: 5, // bump when StreakState changes shape; older saves fall back to the seed
       partialize: (s) => ({ ...pickStreak(s), clockOffset: s.clockOffset, reminderSet: s.reminderSet }),
     },
   ),

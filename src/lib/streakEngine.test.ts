@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { closeWeek, redeem, reignite, registerPurchase, setWeekDays, syncWeek, weekCompleted, type StreakState } from './streakEngine'
 import { DAYS_IN_WEEK, LEVELS, MIN_PURCHASE_USD, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor, weekPointsFor } from './rules'
-import { demoSeed } from './mockData'
+import { CURRENT_STREAK_WEEKS, EARNED, PAST_STREAK_WEEKS, SPENT, demoSeed, streakHistory } from './seed'
 import { addDays, dayKey, formatPts, paymentDueLabel, weekDays, weekRangeLabel, weekStart } from './dates'
 import { REWARDS, rewardState } from './rewards'
 
@@ -187,16 +187,40 @@ describe('dates (America/Guayaquil)', () => {
   })
 })
 
-describe('rewards (balance 1,240 · racha 3)', () => {
-  const find = (id: string) => REWARDS.find((r) => r.id === id)!
-  it('three states show at once with the demo mock', () => {
-    expect(rewardState(find('cafe'), 1240)).toBe('canjeable') // 400 <= 1240
-    expect(rewardState(find('evento'), 1240)).toBe('casi') // falta 160 <= 240
-    expect(rewardState(find('combo-cine'), 1240)).toBe('bloqueado') // racha 3 < 4
-    expect(rewardState(find('diners-exp'), 1240)).toBe('bloqueado') // racha 3 < 8
+describe('demo seed numbers come from the rules', () => {
+  it('balance = 60 x multiplier per week of both streaks - what was redeemed', () => {
+    // past streak (7): 60 60 60 90 90 120 120 · current (5): 60 60 60 90 90 · redeemed: 10% en Deuna (250)
+    expect(streakHistory(PAST_STREAK_WEEKS).map((h) => h.points)).toEqual([60, 60, 60, 90, 90, 120, 120])
+    expect(SEED.history.map((h) => h.points)).toEqual([60, 60, 60, 90, 90])
+    expect([EARNED, SPENT, SEED.balance]).toEqual([960, 250, 710])
+    expect(SEED).toMatchObject({ weeks: CURRENT_STREAK_WEEKS, bestStreak: PAST_STREAK_WEEKS })
+    expect(SEED.history.every((h) => h.points === weekPointsFor(h.week - 1))).toBe(true)
   })
-  it('low balance (100 pts) locks what is far and keeps near ones "casi"', () => {
-    expect(rewardState(find('cafe'), 100)).toBe('bloqueado') // falta 300 > 240
-    expect(rewardState(find('deuna'), 100)).toBe('casi') // falta 150 <= 240
+})
+
+describe('rewards follow the live balance and streak', () => {
+  const find = (id: string) => REWARDS.find((r) => r.id === id)!
+  const state = (id: string, balance = SEED.balance, weeks = SEED.weeks) => rewardState(find(id), balance, weeks)
+
+  it('demo story (710 pts, 5 weeks): the three states show at once', () => {
+    expect(state('cafe')).toBe('canjeable') // 400 <= 710
+    expect(state('combo-cine')).toBe('canjeable') // racha 5 >= 4
+    expect(state('almuerzo')).toBe('casi') // falta 90 <= one week (120)
+    expect(state('spotify')).toBe('bloqueado') // falta 490
+    expect(state('diners-exp')).toBe('bloqueado') // racha 5 < 8
+  })
+
+  it('completing the demo week (+120) unlocks the featured lunch', () => {
+    expect(state('almuerzo', SEED.balance + weekPointsFor(SEED.weeks), SEED.weeks + 1)).toBe('canjeable')
+  })
+
+  it('streak locks depend on the current streak', () => {
+    expect(state('combo-cine', 9999, 3)).toBe('bloqueado')
+    expect(state('combo-cine', 9999, 4)).toBe('canjeable')
+  })
+
+  it('"casi" means one more week of points at the current multiplier', () => {
+    expect(state('deuna', 200, 0)).toBe('casi') // falta 50 <= 60 (x1)
+    expect(state('deuna', 100, 0)).toBe('bloqueado') // falta 150 > 60
   })
 })
