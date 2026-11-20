@@ -2,7 +2,7 @@
 
 Generado por `npm run test:responsive` (Playwright + Chrome, reduced motion). 77 combinaciones.
 
-Checks por celda: sin scroll horizontal · bottom nav (home) y teléfono dentro del viewport · último elemento interactivo alcanzable con scroll interno y sin tapar · en Mi racha, la fila de 7 días sin overflow, con las letras L M M J V S D visibles (≥ 11px) y círculos ≥ 30px · screenshot en `tests/visual/out/`. A 390x844 además se compara contra `tests/visual/baseline/` con pixelmatch (límite 0.5%).
+Checks por celda: sin scroll horizontal · bottom nav (home) y teléfono dentro del viewport · sin marco ni status bar ni reloj en teléfono real (con marco, el reloj existe) y nada fuera del teléfono · último elemento interactivo alcanzable con scroll interno y sin tapar · en Mi racha, la fila de 7 días sin overflow, con las letras L M M J V S D visibles (≥ 11px) y círculos ≥ 30px · screenshot en `tests/visual/out/`. A 390x844 además se compara contra `tests/visual/baseline/` con pixelmatch (límite 0.5%).
 
 | Viewport | home | streak | progress | weekDone | broken | rewards | level |
 |---|---|---|---|---|---|---|---|
@@ -44,8 +44,7 @@ Ninguna.
 | Ancho / caso | Layout |
 |---|---|
 | ≤ 480px | Sin marco ni status bar falsa. App a 100% x 100dvh (fallback 100vh). Header fijo, cuerpo con scroll interno, bottom nav anclada; safe areas con `env()`. |
-| 481–1023px | Marco centrado, escalado con `useFitScale` (máx. 1). Panel de demo solo con `?demo=1` o triple tap en el logo (bottom sheet). |
-| ≥ 1024px | Marco + panel de demo a la derecha. |
+| 481px o más | Marco centrado, escalado con `useFitScale` (máx. 1). Nada fuera del teléfono: el modo presentador vive dentro (reloj 1,5 s, triple tap en el logo, `?demo=1`). |
 | Horizontal < 500px de alto | Sin marco, 390px de ancho centrado, 100dvh, scroll interno. |
 
 **Decisiones que cambian algo a 390px**

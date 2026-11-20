@@ -8,15 +8,17 @@ Demo navegable para un pitch a ejecutivos de Diners Club. No es un producto de p
 - Fechas de la UI desde el reloj simulado del store (`simNow`, `useToday`), nunca `Date.now()` directo.
 - Semana = lunes a domingo, zona horaria America/Guayaquil.
 - UI en español (Ecuador). Código, nombres y commits en inglés.
-- Pantalla objetivo: 390x844. Responsive: sin marco ≤480px y en horizontal bajo; marco escalado desde 481px; panel de demo a la derecha desde 1024px. Ver `docs/RESPONSIVE_REPORT.md` y `npm run test:responsive`.
+- Pantalla objetivo: 390x844. Responsive: sin marco ni status bar falsa ≤480px y en horizontal bajo; marco escalado desde 481px. Ver `docs/RESPONSIVE_REPORT.md` y `npm run test:responsive`.
+- Todo ocurre dentro del teléfono: no hay controles fuera de él. Los controles de demo son el modo presentador oculto (reloj 1,5 s con marco, triple tap en el logo, `?demo=1`).
 - Un commit por fase. Antes de cada commit: `npm run build` y tests deben pasar.
 - Plan completo y fases en `PLAN_MVP_BLUMI.md`.
-- Reglas de negocio (meta, puntos, multiplicadores, niveles): solo en `src/lib/rules.ts`. Romper la racha conserva los puntos; reinicia semanas, multiplicador y nivel.
+- Reglas de negocio (meta, consumo mínimo, puntos, multiplicadores, niveles): solo en `src/lib/rules.ts`. Una semana vale 60 x multiplicador y se acredita al llegar el 3.er día. Romper la racha conserva el saldo; reinicia semanas, multiplicador y nivel.
+- Ninguna pantalla muestra cifras escritas a mano: todo sale del store, de `rules.ts` y de la historia de `src/lib/seed.ts`. `tests/consistency.spec.ts` lo verifica.
 
 - La app blu (home, header, tarjeta Diners, atajos, barra inferior) es una app que ya existe: se replica idéntica al HTML. Solo cambian los módulos de racha.
 
 ## Stack
-Vite + React 18 + TypeScript, Framer Motion, Zustand, Vitest. Sin router ni Next.js.
+Vite + React 18 + TypeScript, React Router (HashRouter), Framer Motion, Zustand, Vitest, Playwright. Sin Next.js.
 Estilos: CSS plano en `src/styles/blumi.css`, portado tal cual del prototipo (sin Tailwind) para que la home sea idéntica. Las pantallas nuevas siguen las mismas convenciones de clases.
 
 ## Tokens de marca
@@ -28,4 +30,4 @@ Blumi, llama azul con brasa-corazón. Usar `object-fit: contain`, nunca `cover`.
 Estilo: 3D liso. `blumi-happy.webp` (de `prototype/Blumi1VG.png`) y `blumi-ember-out.webp` (de `prototype/blumi-triste.png`, gris). Regenerar con `npm run assets`.
 
 ## Pantallas
-home (blu) · streak (Mi racha) · progress (Mi progreso) · weekDone (Semana completada) · broken (Racha rota) · rewards (Recompensas) · level (Mi nivel). Navegación por `screen` en el store; panel de demo bajo el teléfono.
+Rutas (`src/lib/routes.ts`): `/` home (blu) · `/racha` · `/progreso` · `/nivel` · `/recompensas` · `/racha-rota` · `/semana-completada`. Atrás ("<", navegador, gesto) vuelve a la pantalla anterior y nunca sale de la app. El botón "d" abre el pago simulado.

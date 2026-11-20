@@ -39,6 +39,19 @@ for (const [width, height] of VIEWPORTS) {
       // b) bottom nav (blu home) and the phone itself fully inside the viewport
       checks.navVisible = await navVisible(page, id)
 
+      // f) phone chrome: real phones (≤480px or short landscape) get no frame, no fake status bar, no clock;
+      //    framed layouts keep the clock that opens the presenter mode. Nothing renders outside the phone.
+      checks.chrome = await page.evaluate(() => {
+        const unframed = matchMedia('(max-width: 480px), (orientation: landscape) and (max-height: 499px)').matches
+        const phone = document.querySelector('.phone')!
+        const clock = document.querySelector('.statusbar .clock')
+        const clockShown = !!clock && clock.getBoundingClientRect().width > 0
+        const border = parseFloat(getComputedStyle(phone).borderTopWidth)
+        const outside = [...document.querySelectorAll('.app > *')].filter((e) => !e.classList.contains('stage-fit')).length
+        const ok = (unframed ? !clockShown && border === 0 : clockShown && border > 0) && outside === 0
+        return { ok, detail: `${unframed ? 'unframed' : 'framed'}: clock ${clockShown}, border ${border}px, outside ${outside}` }
+      })
+
       // e) weekly row (Mi racha): no horizontal overflow, 7 letters visible and >= 11px, circles >= 30px
       if (id === 'streak') checks.weekRow = await weekRow(page)
 

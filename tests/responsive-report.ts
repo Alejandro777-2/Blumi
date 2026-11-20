@@ -46,7 +46,7 @@ export default function report() {
 
 Generado por \`npm run test:responsive\` (Playwright + Chrome, reduced motion). ${results.size} combinaciones.
 
-Checks por celda: sin scroll horizontal · bottom nav (home) y teléfono dentro del viewport · último elemento interactivo alcanzable con scroll interno y sin tapar · en Mi racha, la fila de 7 días sin overflow, con las letras L M M J V S D visibles (≥ 11px) y círculos ≥ 30px · screenshot en \`tests/visual/out/\`. A 390x844 además se compara contra \`tests/visual/baseline/\` con pixelmatch (límite 0.5%).
+Checks por celda: sin scroll horizontal · bottom nav (home) y teléfono dentro del viewport · sin marco ni status bar ni reloj en teléfono real (con marco, el reloj existe) y nada fuera del teléfono · último elemento interactivo alcanzable con scroll interno y sin tapar · en Mi racha, la fila de 7 días sin overflow, con las letras L M M J V S D visibles (≥ 11px) y círculos ≥ 30px · screenshot en \`tests/visual/out/\`. A 390x844 además se compara contra \`tests/visual/baseline/\` con pixelmatch (límite 0.5%).
 
 ${header}
 ${rows.join('\n')}
