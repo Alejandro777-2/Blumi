@@ -15,7 +15,6 @@ export const Flame = () => (
 export const Back = () => stroke(2, <path d="M15 6l-6 6 6 6" />)
 export const Chevron = () => stroke(2, <path d="M9 6l6 6-6 6" />)
 export const Minus = () => stroke(2, <path d="M19 12H5" />)
-export const Ring = () => stroke(1.6, <circle cx="12" cy="12" r="8" />)
 export const Check = () => stroke(2.2, <path d="M5 12.5l4.5 4.5L19 7.5" />)
 
 // blu host

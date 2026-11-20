@@ -1,1 +1,0 @@
-{"width":430,"height":932,"id":"level","checks":{"noHScroll":{"ok":true,"detail":"430 <= 430"},"navVisible":{"ok":true,"detail":"n/a (no nav in this screen); phone inside: true"},"lastReachable":{"ok":true,"detail":"Ver recompensas del nive bottom 685 <= 932, hit cta"}}}

@@ -26,7 +26,7 @@ CSS is ported verbatim into `src/styles/blumi.css` (same class names), so markup
 
 | Screen | Source | React | Data |
 |---|---|---|---|
-| Mi racha | `#screen-racha` (HTML) | `screens/Streak` | Weeks, 3-slot goal, week points, multiplier from store. Range from `weekRangeLabel()` (was "9–15 jun"). Tap the number → Progress, tap multiplier → Level, CTA → Rewards (was `alert`) |
+| Mi racha | `#screen-racha` (HTML) | `screens/Streak` | Weeks, 7-day goal row L–D (`components/WeekGoal`, min 3 days), week points, multiplier from store. Range from `weekRangeLabel()` (was "9–15 jun"). Tap the number → Progress, tap multiplier → Level, CTA → Rewards (was `alert`) |
 | Mi progreso | Reference screen (new) | `screens/Progress` | Reuses the orphan `.week/.day` CSS for S1..S6, bars from `history` |
 | Semana completada | Reference screen (new) | `screens/WeekDone` | `lastBonus`, weeks, multiplier; sparks with Framer Motion |
 | Racha rota | `#screen-rota` (HTML) | `screens/StreakBroken` | Grey Blumi (`blumi-triste`), kept points + lost multiplier/level from store, animated desaturation. "Encender de nuevo" → reignite + home. "Recuérdame mañana" → toast + `reminderSet` (was `alert`) |

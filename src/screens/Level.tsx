@@ -1,4 +1,4 @@
-import { Screen, ProductTopBar, BlumiMascot } from '../components/shell'
+import { Screen, BlumiMascot } from '../components/shell'
 import { Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { LEVELS, levelIndexFor, multiplierFor } from '../lib/rules'
@@ -13,9 +13,7 @@ export default function Level() {
   const mult = multiplierFor(weeks)
 
   return (
-    <Screen id="screen-level">
-      <ProductTopBar title="Mi nivel" back="streak" />
-
+    <Screen id="screen-level" title="Mi nivel" back="streak">
       <div className="stage">
         <BlumiMascot mood="happy" small />
       </div>

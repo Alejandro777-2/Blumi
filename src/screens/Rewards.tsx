@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Screen, ProductTopBar } from '../components/shell'
+import { Screen } from '../components/shell'
 import { BlumiSlot } from '../components/BlumiSlot'
 import { RewardIcons, Lock, Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
@@ -42,11 +42,7 @@ export default function Rewards() {
   }
 
   return (
-    <Screen id="screen-rewards">
-      <ProductTopBar title={COPY.title} back="streak">
-        <span className="pts-pill">{formatPts(balance)} pts</span>
-      </ProductTopBar>
-
+    <Screen id="screen-rewards" title={COPY.title} back="streak" topRight={<span className="pts-pill">{formatPts(balance)} pts</span>}>
       <div className="featured">
         <div className="featured-text">
           <div className="eyebrow">{COPY.featuredEyebrow}</div>

@@ -7,8 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run --passWithNoTests",
-    "assets": "node scripts/optimize-assets.mjs"
+    "test": "vitest run",
+    "test:responsive": "npm run build && playwright test",
+    "assets": "node scripts/optimize-assets.mjs",
+    "qr": "node scripts/qr.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.8.0",
@@ -17,9 +19,13 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.1.2",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",

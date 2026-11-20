@@ -1,8 +1,10 @@
 // blu host home. Markup and copy mirror the prototype exactly; only the Blumi card reads from the store.
+import { useRef } from 'react'
 import { Screen, BLUMI_IMG } from '../components/shell'
 import { Bell, CardIcon, Chevron, Defer, Doc, Flame, Grid, Home as HomeIcon, Lock, User, Wallet } from '../components/icons'
-import { useBlumiStore } from '../store/useBlumiStore'
+import { simNow, useBlumiStore } from '../store/useBlumiStore'
 import { paymentDueLabel } from '../lib/dates'
+import { WEEKLY_MIN_DAYS } from '../lib/rules'
 
 const SHORTCUTS = [
   { label: 'Datos de tarjeta', Icon: CardIcon },
@@ -12,13 +14,9 @@ const SHORTCUTS = [
 ]
 
 export default function Home() {
+  const clockOffset = useBlumiStore((s) => s.clockOffset)
   return (
-    <Screen id="screen-home" product={false}>
-      <div className="blu-top">
-        <div className="blu-logo">blu</div>
-        <div className="blu-top-icons"><Bell /><User /></div>
-      </div>
-
+    <Screen id="screen-home" header={<BluTop />} footer={<BottomNav />}>
       <div className="blu-body">
         <div className="section-label">Tus productos</div>
         <div className="card-diners">
@@ -30,7 +28,7 @@ export default function Home() {
             </div>
           </div>
           <div className="cd-amount">$0.00</div>
-          <div className="cd-foot">Saldo a pagar hasta {paymentDueLabel()}</div>
+          <div className="cd-foot">Saldo a pagar hasta {paymentDueLabel(simNow(clockOffset))}</div>
         </div>
 
         <div className="section-label">Atajos principales</div>
@@ -46,28 +44,52 @@ export default function Home() {
         <div className="section-label">Tu racha</div>
         <BlumiCard />
       </div>
-
-      <nav className="bottomnav">
-        <div className="nav-i active"><HomeIcon />Inicio</div>
-        <div className="nav-i"><Wallet />Billetera</div>
-        <div className="nav-d">d</div>
-        <div className="nav-i"><Grid />Más</div>
-      </nav>
     </Screen>
   )
 }
 
+// Triple tap on the logo turns on the hidden demo panel (for pitching from a phone).
+function BluTop() {
+  const setDemoUi = useBlumiStore((s) => s.setDemoUi)
+  const taps = useRef<number[]>([])
+  const onLogoTap = () => {
+    const now = Date.now()
+    taps.current = [...taps.current.filter((t) => now - t < 700), now]
+    if (taps.current.length >= 3) {
+      taps.current = []
+      setDemoUi({ enabled: true, open: true })
+    }
+  }
+  return (
+    <div className="blu-top">
+      <div className="blu-logo" onClick={onLogoTap}>blu</div>
+      <div className="blu-top-icons"><Bell /><User /></div>
+    </div>
+  )
+}
+
+const BottomNav = () => (
+  <nav className="bottomnav">
+    <div className="nav-i active"><HomeIcon />Inicio</div>
+    <div className="nav-i"><Wallet />Billetera</div>
+    <div className="nav-d">d</div>
+    <div className="nav-i"><Grid />Más</div>
+  </nav>
+)
+
 function BlumiCard() {
   const { weeks, status, goTo } = useBlumiStore()
   const broken = status === 'broken'
+  const open = () => goTo(broken ? 'broken' : 'streak')
   const copy = broken
     ? { h3: 'Se apagó tu brasa', p: 'Tus puntos siguen contigo. Un consumo y Blumi vuelve a encenderse.' }
     : weeks === 0
-      ? { h3: 'Enciende tu racha', p: '3 consumos esta semana con tu Diners y Blumi se enciende.' }
+      ? { h3: 'Enciende tu racha', p: `${WEEKLY_MIN_DAYS} días con consumo esta semana y Blumi se enciende.` }
       : { h3: 'Tu racha sigue encendida', p: `${weeks} ${weeks === 1 ? 'semana' : 'semanas seguidas'} usando tu Diners. No dejes que Blumi se apague.` }
 
   return (
-    <div className={broken ? 'blumi-card is-out' : 'blumi-card'} onClick={() => goTo(broken ? 'broken' : 'streak')}>
+    <div className={broken ? 'blumi-card is-out' : 'blumi-card'} role="button" tabIndex={0} onClick={open}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open()}>
       <div className="eyebrow">Nuevo en blu</div>
       <h3>{copy.h3}</h3>
       <p>{copy.p}</p>

@@ -1,1 +1,0 @@
-{"width":320,"height":568,"id":"streak","checks":{"noHScroll":{"ok":true,"detail":"320 <= 320"},"navVisible":{"ok":true,"detail":"n/a (no nav in this screen); phone inside: true"},"weekRow":{"ok":true,"detail":"LMMJVSD visible 7/7, dot 30.6px, overflow 0px"},"lastReachable":{"ok":true,"detail":"Ver mis recompensas bottom 568 <= 568, hit cta"}}}

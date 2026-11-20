@@ -1,6 +1,7 @@
-import { Screen, ProductTopBar, BlumiMascot, BlumiSays } from '../components/shell'
+import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { Flame } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
+import { WEEKLY_MIN_DAYS } from '../lib/rules'
 
 const VISIBLE_WEEKS = 6
 
@@ -13,9 +14,7 @@ export default function Progress() {
   const max = Math.max(...recent.map((h) => h.points), 1) * 1.1
 
   return (
-    <Screen id="screen-progress">
-      <ProductTopBar title="Mi progreso" back="streak" />
-
+    <Screen id="screen-progress" title="Mi progreso" back="streak">
       <div className="stage">
         <BlumiMascot mood="happy" small />
         <div className="streak-stat">
@@ -49,7 +48,7 @@ export default function Progress() {
 
       <BlumiSays>
         {weeks === 0
-          ? <>Tu racha empieza esta semana. <b>3 consumos</b> y Blumi se enciende, ñaño.</>
+          ? <>Tu racha empieza esta semana. <b>{WEEKLY_MIN_DAYS} días con consumo</b> y Blumi se enciende, ñaño.</>
           : weeks >= bestStreak
           ? <>{weeks} semanas sin apagarte. <b>Vas por tu mejor marca</b>, ñaño.</>
           : <>{weeks} {weeks === 1 ? 'semana' : 'semanas'} sin apagarte. <b>Te faltan {bestStreak - weeks}</b> para tu mejor marca, ñaño.</>}

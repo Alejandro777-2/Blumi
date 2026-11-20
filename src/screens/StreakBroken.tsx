@@ -1,4 +1,4 @@
-import { Screen, ProductTopBar, BlumiMascot } from '../components/shell'
+import { Screen, BlumiMascot } from '../components/shell'
 import { Check } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { LEVELS, levelIndexFor, multiplierFor } from '../lib/rules'
@@ -13,9 +13,7 @@ export default function StreakBroken() {
   ].filter(Boolean)
 
   return (
-    <Screen id="screen-broken" desaturate>
-      <ProductTopBar title="Mi racha" back="home" />
-
+    <Screen id="screen-broken" title="Mi racha" back="home" desaturate>
       <div className="stage">
         <BlumiMascot mood="ember-out" />
       </div>
