@@ -40,7 +40,7 @@ CSS is ported verbatim into `src/styles/blumi.css` (same class names), so markup
 | Rule constants (goal, points, multipliers, levels) | `lib/rules.ts` |
 | Streak rules (purchase, close week, reignite, redeem) | `lib/streakEngine.ts` (pure, tested) |
 | Week/date labels in America/Guayaquil | `lib/dates.ts` (tested: Sunday 23:59, month and year change) |
-| Demo story (5 weeks, best 7, Thursday at 2 of 3 days, balance derived from the rules: 710) | `lib/seed.ts` |
+| Demo story (5 weeks, best 7, Thursday at 2 of 3 days, balance derived from the rules: 680) | `lib/seed.ts` |
 | Simulated clock, banner, toast, reminder, presenter, persistence | `store/useBlumiStore.ts` (Zustand `persist`; toast, banner and presenter not persisted) |
 
 ## Assets

@@ -12,11 +12,13 @@ export const MIN_PURCHASE_USD = 1
  *  days 4 to 7 fill the row but add no points and no weeks. */
 export const POINTS_PER_WEEK = 60
 
-/** Multiplier by completed weeks in the streak (highest tier that applies). Breaking the streak returns to x1. */
+/** Multiplier of week n of the streak (1-based): x1 weeks 1-2, x1.5 weeks 3-4, x2 from week 5.
+ *  Week n earns POINTS_PER_WEEK x the multiplier of n: 60, 60, 90, 90, 120, 120...
+ *  Breaking the streak goes back to week 1 (x1). */
 export const MULTIPLIER_TIERS = [
-  { minWeeks: 5, multiplier: 2 },
-  { minWeeks: 3, multiplier: 1.5 },
-  { minWeeks: 0, multiplier: 1 },
+  { fromWeek: 5, multiplier: 2 },
+  { fromWeek: 3, multiplier: 1.5 },
+  { fromWeek: 1, multiplier: 1 },
 ]
 
 /** Levels by completed weeks in the streak. Breaking the streak returns to the first level. */
@@ -26,9 +28,12 @@ export const LEVELS = [
   { name: 'Fuego', minWeeks: 12 },
 ]
 
-export const multiplierFor = (weeks: number) => MULTIPLIER_TIERS.find((t) => weeks >= t.minWeeks)!.multiplier
+export const multiplierForWeek = (n: number) => MULTIPLIER_TIERS.find((t) => n >= t.fromWeek)!.multiplier
 
-/** Points the current week is worth: base x the multiplier of the streak so far. */
+/** Multiplier of the week in progress after `weeks` completed weeks (that is, week weeks + 1). */
+export const multiplierFor = (weeks: number) => multiplierForWeek(weeks + 1)
+
+/** Points the week in progress is worth after `weeks` completed weeks. */
 export const weekPointsFor = (weeks: number) => Math.round(POINTS_PER_WEEK * multiplierFor(weeks))
 
 export const levelIndexFor = (weeks: number) => LEVELS.findLastIndex((l) => weeks >= l.minWeeks)

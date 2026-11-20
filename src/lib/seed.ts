@@ -1,22 +1,22 @@
-// The one demo story. Every number is derived from rules.ts and the reward catalog, never typed in.
+// The one demo story. Every number is derived from rules.ts, never typed in.
 import type { StreakState } from './streakEngine'
-import { weekPointsFor } from './rules'
-import { REWARDS } from './rewards'
+import { POINTS_PER_WEEK, multiplierForWeek } from './rules'
 import { addDays, dayKey, daysBetween, weekKey } from './dates'
 
 /** A university student: an earlier streak of 7 weeks (their best) that broke, then 5 weeks in a row now. */
 export const PAST_STREAK_WEEKS = 7
 export const CURRENT_STREAK_WEEKS = 5
-/** Redeemed earlier with those points. */
-export const REDEEMED_BEFORE = ['deuna']
+/** Redeemed earlier with those points (a generic partner discount, no brand). */
+export const REDEEMED_BEFORE = [{ title: 'Descuento en comercio aliado', points: 400 }]
 
-/** Points a streak of `n` weeks earned: week i is worth 60 x the multiplier of the i-1 weeks before it. */
-export const streakHistory = (n: number) => Array.from({ length: n }, (_, i) => ({ week: i + 1, points: weekPointsFor(i) }))
+/** Points a streak of `n` weeks earned: week w is worth 60 x the multiplier of week w (60, 60, 90, 90, 120...). */
+export const streakHistory = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ week: i + 1, points: Math.round(POINTS_PER_WEEK * multiplierForWeek(i + 1)) }))
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const history = streakHistory(CURRENT_STREAK_WEEKS)
 export const EARNED = sum(streakHistory(PAST_STREAK_WEEKS).map((h) => h.points)) + sum(history.map((h) => h.points))
-export const SPENT = sum(REDEEMED_BEFORE.map((id) => REWARDS.find((r) => r.id === id)!.costoPts))
+export const SPENT = sum(REDEEMED_BEFORE.map((r) => r.points))
 
 const STORY: Omit<StreakState, 'weekStart' | 'purchaseDays'> = {
   weeks: CURRENT_STREAK_WEEKS,

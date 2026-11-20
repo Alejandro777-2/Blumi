@@ -1,7 +1,7 @@
 // Walks every screen and checks that the numbers agree with each other and with rules.ts.
 // No screen may show a typed-in figure: weeks, points, balance, multiplier, level, bars, locks.
 import { test, expect, type Page } from '@playwright/test'
-import { LEVELS, levelIndexFor, multiplierFor, weekPointsFor } from '../src/lib/rules'
+import { LEVELS, POINTS_PER_WEEK, levelIndexFor, multiplierFor, multiplierForWeek, weekPointsFor } from '../src/lib/rules'
 import { REWARDS, rewardState } from '../src/lib/rewards'
 import { hashPath, pay, presenter } from './helpers'
 
@@ -29,7 +29,8 @@ async function checkScreens(page: Page, W: number, B: number) {
   expect(done.at(-1)).toBe(`S${W}`)
   for (const row of await page.locator('.bar-row').all()) {
     const week = int(await row.locator('span').first().textContent())
-    expect(int(await row.locator('.bar-val').textContent()), `bar Semana ${week}`).toBe(weekPointsFor(week - 1))
+    // week n is worth 60 x the multiplier of week n
+    expect(int(await row.locator('.bar-val').textContent()), `bar Semana ${week}`).toBe(POINTS_PER_WEEK * multiplierForWeek(week))
   }
 
   await open(page, '/nivel')

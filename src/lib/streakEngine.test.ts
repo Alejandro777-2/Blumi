@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { closeWeek, redeem, reignite, registerPurchase, setWeekDays, syncWeek, weekCompleted, type StreakState } from './streakEngine'
-import { DAYS_IN_WEEK, LEVELS, MIN_PURCHASE_USD, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor, weekPointsFor } from './rules'
+import { DAYS_IN_WEEK, LEVELS, MIN_PURCHASE_USD, WEEKLY_MIN_DAYS, levelIndexFor, multiplierFor, multiplierForWeek, weekPointsFor } from './rules'
 import { CURRENT_STREAK_WEEKS, EARNED, PAST_STREAK_WEEKS, SPENT, demoSeed, streakHistory } from './seed'
 import { addDays, dayKey, formatPts, paymentDueLabel, weekDays, weekRangeLabel, weekStart } from './dates'
 import { REWARDS, rewardState } from './rewards'
@@ -162,8 +162,11 @@ describe('syncWeek: calendar weeks in America/Guayaquil', () => {
 
 describe('rules', () => {
   it('multiplier tiers, week points, levels and redeem', () => {
-    expect([0, 2, 3, 4, 5, 9].map(multiplierFor)).toEqual([1, 1, 1.5, 1.5, 2, 2])
-    expect([0, 3, 5].map(weekPointsFor)).toEqual([60, 90, 120])
+    // Week n uses the multiplier of week n: x1 weeks 1-2, x1.5 weeks 3-4, x2 from week 5
+    expect([1, 2, 3, 4, 5, 6, 12].map(multiplierForWeek)).toEqual([1, 1, 1.5, 1.5, 2, 2, 2])
+    // multiplierFor(weeks completed) is the week in progress: after 5 weeks, week 6 runs at x2
+    expect([0, 1, 2, 3, 4, 5].map(multiplierFor)).toEqual([1, 1, 1.5, 1.5, 2, 2])
+    expect([0, 1, 2, 3, 4, 5].map(weekPointsFor)).toEqual([60, 60, 90, 90, 120, 120])
     expect([0, 1, 2, 11, 12, 30].map((w) => LEVELS[levelIndexFor(w)].name)).toEqual(['Chispa', 'Chispa', 'Llama', 'Llama', 'Fuego', 'Fuego'])
     expect(redeem(SEED, 99999)).toBeNull()
     expect(redeem(SEED, 400)?.balance).toBe(SEED.balance - 400)
@@ -189,12 +192,16 @@ describe('dates (America/Guayaquil)', () => {
 
 describe('demo seed numbers come from the rules', () => {
   it('balance = 60 x multiplier per week of both streaks - what was redeemed', () => {
-    // past streak (7): 60 60 60 90 90 120 120 · current (5): 60 60 60 90 90 · redeemed: 10% en Deuna (250)
-    expect(streakHistory(PAST_STREAK_WEEKS).map((h) => h.points)).toEqual([60, 60, 60, 90, 90, 120, 120])
-    expect(SEED.history.map((h) => h.points)).toEqual([60, 60, 60, 90, 90])
-    expect([EARNED, SPENT, SEED.balance]).toEqual([960, 250, 710])
+    // past streak (7): 60 60 90 90 120 120 120 = 660 · current (5): 60 60 90 90 120 = 420 · redeemed 400
+    expect(streakHistory(PAST_STREAK_WEEKS).map((h) => h.points)).toEqual([60, 60, 90, 90, 120, 120, 120])
+    expect(SEED.history.map((h) => h.points)).toEqual([60, 60, 90, 90, 120])
+    expect([EARNED, SPENT, SEED.balance]).toEqual([1080, 400, 680])
     expect(SEED).toMatchObject({ weeks: CURRENT_STREAK_WEEKS, bestStreak: PAST_STREAK_WEEKS })
-    expect(SEED.history.every((h) => h.points === weekPointsFor(h.week - 1))).toBe(true)
+    expect(SEED.history.every((h) => h.points === 60 * multiplierForWeek(h.week))).toBe(true)
+  })
+
+  it('completing the demo week (+120) reaches exactly the featured lunch (800)', () => {
+    expect(buy(SEED, day(3)).balance).toBe(800)
   })
 })
 
@@ -202,11 +209,11 @@ describe('rewards follow the live balance and streak', () => {
   const find = (id: string) => REWARDS.find((r) => r.id === id)!
   const state = (id: string, balance = SEED.balance, weeks = SEED.weeks) => rewardState(find(id), balance, weeks)
 
-  it('demo story (710 pts, 5 weeks): the three states show at once', () => {
-    expect(state('cafe')).toBe('canjeable') // 400 <= 710
+  it('demo story (680 pts, 5 weeks): the three states show at once', () => {
+    expect(state('cafe')).toBe('canjeable') // 400 <= 680
     expect(state('combo-cine')).toBe('canjeable') // racha 5 >= 4
-    expect(state('almuerzo')).toBe('casi') // falta 90 <= one week (120)
-    expect(state('spotify')).toBe('bloqueado') // falta 490
+    expect(state('almuerzo')).toBe('casi') // falta 120 <= one week (120)
+    expect(state('spotify')).toBe('bloqueado') // falta 520
     expect(state('diners-exp')).toBe('bloqueado') // racha 5 < 8
   })
 
