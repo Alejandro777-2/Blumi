@@ -44,7 +44,7 @@ export default function Home() {
           <div className="card-diners-head">
             <div className="chip" />
             <div>
-              <div className="cd-name">DINERS CLUB MILES</div>
+              <div className="cd-name">DISCOVER U</div>
               <div className="cd-mask">**** 6210</div>
             </div>
           </div>

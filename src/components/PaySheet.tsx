@@ -42,7 +42,7 @@ export function PaySheet({ onClose }: { onClose: () => void }) {
         {step.kind === 'pick' && (
           <>
             <h3>Pagar con Diners (simulación)</h3>
-            <p className="sheet-note">Diners Club Miles **** 6210 · elige un comercio aliado</p>
+            <p className="sheet-note">Discover U **** 6210 · elige un comercio aliado</p>
             <div className="pay-list">
               {PAY_MERCHANTS.map((m) => {
                 const Icon = RewardIcons[m.icon]
