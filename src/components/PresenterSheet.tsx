@@ -32,6 +32,7 @@ export function PresenterSheet() {
           <button onClick={run(s.closeWeek)}>Cerrar semana</button>
           <button onClick={run(s.leaveAtTwoOfThree)}>Dejar en 2 de 3</button>
           <button onClick={run(s.breakStreak)}>Llevar a racha rota</button>
+          <button onClick={run(s.showAsNewUser)}>Ver como usuario nuevo</button>
           <button onClick={run(() => { s.reset(); return ROUTES.home })}>Resetear a la historia de demo</button>
         </div>
       </div>

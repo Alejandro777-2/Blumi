@@ -1,22 +1,22 @@
 # Responsive report
 
-Generado por `npm run test:responsive` (Playwright + Chrome, reduced motion). 77 combinaciones.
+Generado por `npm run test:responsive` (Playwright + Chrome, reduced motion). 88 combinaciones.
 
 Checks por celda: sin scroll horizontal · bottom nav (home) y teléfono dentro del viewport · sin marco ni status bar ni reloj en teléfono real (con marco, el reloj existe) y nada fuera del teléfono · último elemento interactivo alcanzable con scroll interno y sin tapar · en Mi racha, la fila de 7 días sin overflow, con las letras L M M J V S D visibles (≥ 11px) y círculos ≥ 30px · screenshot en `tests/visual/out/`. A 390x844 además se compara contra `tests/visual/baseline/` con pixelmatch (límite 0.5%).
 
-| Viewport | home | streak | progress | weekDone | broken | rewards | level |
-|---|---|---|---|---|---|---|---|
-| 320x568 | OK | OK | OK | OK | OK | OK | OK |
-| 360x640 | OK | OK | OK | OK | OK | OK | OK |
-| 375x667 | OK | OK | OK | OK | OK | OK | OK |
-| 390x844 | OK (Δ 0.143%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK (Δ 0.219%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK (Δ 0.000%) |
-| 412x915 | OK | OK | OK | OK | OK | OK | OK |
-| 430x932 | OK | OK | OK | OK | OK | OK | OK |
-| 768x1024 | OK | OK | OK | OK | OK | OK | OK |
-| 1024x768 | OK | OK | OK | OK | OK | OK | OK |
-| 1366x768 | OK | OK | OK | OK | OK | OK | OK |
-| 1920x1080 | OK | OK | OK | OK | OK | OK | OK |
-| 844x390 | OK | OK | OK | OK | OK | OK | OK |
+| Viewport | home | streak | progress | weekDone | broken | rewards | level | howItWorks |
+|---|---|---|---|---|---|---|---|---|
+| 320x568 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 360x640 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 375x667 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 390x844 | OK (Δ 0.143%) | OK (Δ 0.073%) | OK (Δ 0.000%) | OK (Δ 0.219%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK (Δ 0.000%) | OK |
+| 412x915 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 430x932 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 768x1024 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 1024x768 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 1366x768 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 1920x1080 | OK | OK | OK | OK | OK | OK | OK | OK |
+| 844x390 | OK | OK | OK | OK | OK | OK | OK | OK |
 
 ## Fallas
 

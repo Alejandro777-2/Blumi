@@ -7,6 +7,7 @@ export const ROUTES = {
   rewards: '/recompensas',
   broken: '/racha-rota',
   weekDone: '/semana-completada',
+  howItWorks: '/como-funciona',
 } as const
 
 export type RouteName = keyof typeof ROUTES

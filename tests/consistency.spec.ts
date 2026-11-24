@@ -3,7 +3,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { LEVELS, POINTS_PER_WEEK, levelIndexFor, multiplierFor, multiplierForWeek, weekPointsFor } from '../src/lib/rules'
 import { REWARDS, rewardState } from '../src/lib/rewards'
-import { hashPath, pay, presenter } from './helpers'
+import { hashPath, pay, presenter, startDemo } from './helpers'
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
 
@@ -55,7 +55,7 @@ async function checkScreens(page: Page, W: number, B: number) {
 }
 
 test('every screen agrees with the store and the rules, before and after completing the week and breaking', async ({ page }) => {
-  await page.goto('/')
+  await startDemo(page)
   const W = int(await text(page, '.streak-pill'))
   await open(page, '/recompensas')
   const B = int(await text(page, '.pts-pill'))

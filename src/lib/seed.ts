@@ -28,6 +28,19 @@ const STORY: Omit<StreakState, 'weekStart' | 'purchaseDays'> = {
   lastBonus: history.at(-1)!.points,
 }
 
+/** First visit, nothing saved: no streak, no points, no history. The week starts today on the real clock. */
+export const newUserState = (now: Date): StreakState => ({
+  weekStart: weekKey(now),
+  weeks: 0,
+  bestStreak: 0,
+  purchaseDays: [],
+  balance: 0,
+  history: [],
+  status: 'active',
+  brokenFromWeeks: 0,
+  lastBonus: 0,
+})
+
 /**
  * The story placed in the real current week: the simulated clock sits on Thursday, with purchases on
  * Monday and Wednesday (Tuesday missed, today still open), so one purchase completes the week live.

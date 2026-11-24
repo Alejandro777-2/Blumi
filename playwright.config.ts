@@ -5,6 +5,8 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: '*.spec.ts',
   fullyParallel: true,
+  // The full suite runs ~100 Chrome tabs in parallel; animated steps can take longer than the 5 s default under load.
+  expect: { timeout: 10_000 },
   reporter: 'list',
   globalTeardown: './tests/responsive-report.ts',
   use: { baseURL: 'http://localhost:4318', channel: 'chrome' },

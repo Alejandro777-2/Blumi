@@ -1,5 +1,6 @@
 // In-app navigation: hash routes, back never leaves the app, state guards, host toasts.
 import { test, expect, type Page } from '@playwright/test'
+import { startDemo } from './helpers'
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
 
@@ -7,7 +8,7 @@ const path = (page: Page) => page.evaluate(() => window.location.hash.slice(1) |
 const title = (page: Page) => page.locator('.prod-top .title')
 
 test('home → racha → progreso, then "<" and browser back return step by step and never leave', async ({ page }) => {
-  await page.goto('/')
+  await startDemo(page)
   await page.locator('.blumi-card').click()
   await expect(title(page)).toHaveText('Mi racha')
   await page.locator('.streak-stat').click()
@@ -28,7 +29,7 @@ test('home → racha → progreso, then "<" and browser back return step by step
 })
 
 test('deep link: back goes to home instead of leaving', async ({ page }) => {
-  await page.goto('/#/recompensas')
+  await startDemo(page, '/recompensas')
   await expect(title(page)).toHaveText('Recompensas')
   await page.locator('.prod-top .back').click()
   await expect(page.locator('.blu-logo')).toBeVisible()
@@ -37,7 +38,7 @@ test('deep link: back goes to home instead of leaving', async ({ page }) => {
 })
 
 test('graph: multiplier → nivel → recompensas', async ({ page }) => {
-  await page.goto('/#/racha')
+  await startDemo(page, '/racha')
   await page.locator('button.metric').click()
   await expect(title(page)).toHaveText('Mi nivel')
   await page.locator('.cta').click()
@@ -45,6 +46,7 @@ test('graph: multiplier → nivel → recompensas', async ({ page }) => {
 })
 
 test('routes that do not match the state redirect to /racha', async ({ page }) => {
+  await startDemo(page)
   await page.goto('/#/racha-rota')
   await expect(title(page)).toHaveText('Mi racha')
   expect(await path(page)).toBe('/racha')

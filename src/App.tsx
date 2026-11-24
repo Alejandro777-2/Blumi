@@ -15,6 +15,7 @@ import WeekDone from './screens/WeekDone'
 import StreakBroken from './screens/StreakBroken'
 import Rewards from './screens/Rewards'
 import Level from './screens/Level'
+import HowItWorks from './screens/HowItWorks'
 
 /** On startup: close weeks that ended while the app was closed; `?demo=1` opens the presenter mode. */
 export function applyUrlParams() {
@@ -61,6 +62,7 @@ function AnimatedRoutes() {
   const location = useLocation()
   const dir: NavDir = useNavigationType() === 'POP' ? 'back' : 'forward'
   const broken = useBlumiStore((s) => s.status === 'broken')
+  const onboarded = useBlumiStore((s) => s.onboarded)
   const weekJustCompleted = useBlumiStore((s) => s.status === 'active' && weekCompleted(s))
 
   return (
@@ -68,12 +70,15 @@ function AnimatedRoutes() {
       <AnimatePresence mode="wait" initial={false} custom={dir}>
         <Routes location={location} key={location.pathname}>
           <Route path={ROUTES.home} element={<Home />} />
-          <Route path={ROUTES.streak} element={<Only when={!broken} else={ROUTES.broken}><Streak /></Only>} />
+          <Route path={ROUTES.streak} element={
+            <Only when={onboarded} else={ROUTES.howItWorks}><Only when={!broken} else={ROUTES.broken}><Streak /></Only></Only>
+          } />
           <Route path={ROUTES.progress} element={<Progress />} />
           <Route path={ROUTES.level} element={<Level />} />
           <Route path={ROUTES.rewards} element={<Rewards />} />
           <Route path={ROUTES.broken} element={<Only when={broken} else={ROUTES.streak}><StreakBroken /></Only>} />
           <Route path={ROUTES.weekDone} element={<Only when={weekJustCompleted} else={ROUTES.streak}><WeekDone /></Only>} />
+          <Route path={ROUTES.howItWorks} element={<HowItWorks />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AnimatePresence>

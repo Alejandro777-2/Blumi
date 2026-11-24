@@ -109,11 +109,13 @@ function BottomNav({ onPay }: { onPay: () => void }) {
 }
 
 function BlumiCard() {
-  const { weeks, status } = useBlumiStore()
+  const { weeks, status, onboarded } = useBlumiStore()
   const navigate = useNavigate()
   const broken = status === 'broken'
-  const open = () => navigate(broken ? ROUTES.broken : ROUTES.streak)
-  const copy = broken
+  const open = () => navigate(!onboarded ? ROUTES.howItWorks : broken ? ROUTES.broken : ROUTES.streak)
+  const copy = !onboarded
+    ? { h3: 'Empieza tu racha', p: `Usa tu Diners ${WEEKLY_MIN_DAYS} días a la semana y Blumi se enciende. Te contamos cómo funciona.` }
+    : broken
     ? { h3: 'Se apagó tu brasa', p: 'Tus puntos siguen contigo. Un consumo y Blumi vuelve a encenderse.' }
     : weeks === 0
       ? { h3: 'Enciende tu racha', p: `${WEEKLY_MIN_DAYS} días con consumo esta semana y Blumi se enciende.` }
@@ -127,7 +129,7 @@ function BlumiCard() {
       <p>{copy.p}</p>
       <div className="streak-pill">
         <Flame />
-        {weeks} {weeks === 1 ? 'semana' : 'semanas'}
+        {onboarded ? `${weeks} ${weeks === 1 ? 'semana' : 'semanas'}` : 'Cómo funciona'}
       </div>
       <div className="go"><Chevron /></div>
       <img className="mini-blumi" src={BLUMI_IMG[broken ? 'ember-out' : 'happy']} alt="Blumi Mini" />

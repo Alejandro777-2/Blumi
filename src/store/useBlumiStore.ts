@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
 import { WEEKLY_MIN_DAYS } from '../lib/rules'
 import { PAY_MERCHANTS } from '../lib/mockData'
-import { demoSeed } from '../lib/seed'
+import { demoSeed, newUserState } from '../lib/seed'
 import { DAY_MS, addDays, dayKey, dayLabel, daysBetween, formatPts } from '../lib/dates'
 import { ROUTES, type RoutePath } from '../lib/routes'
 
@@ -19,6 +19,8 @@ export interface Banner { id: number; text: string; to: RoutePath | null }
 // Actions that move the story return where the app should go next (null = stay); screens navigate.
 interface BlumiStore extends engine.StreakState {
   clockOffset: number // days the demo clock is ahead of (or behind) the real one
+  onboarded: boolean // saw "Cómo funciona" and tapped "Empezar mi racha"
+  startStreak: () => void
   reminderSet: boolean
   toast: string | null
   banner: Banner | null
@@ -37,6 +39,7 @@ interface BlumiStore extends engine.StreakState {
   setPresenterOpen: (open: boolean) => void
   leaveAtTwoOfThree: () => RoutePath
   breakStreak: () => RoutePath
+  showAsNewUser: () => RoutePath
   reset: () => void
   syncWeek: () => void
 }
@@ -49,8 +52,11 @@ const pickStreak = (s: engine.StreakState): engine.StreakState => ({
 // The demo story always starts in the current calendar week, on a simulated Thursday.
 const seed = () => {
   const { state, clockOffset } = demoSeed(new Date())
-  return { ...state, clockOffset }
+  return { ...state, clockOffset, onboarded: true }
 }
+
+// First visit with nothing saved (persist replaces this with the saved state when there is one).
+const newUser = () => ({ ...newUserState(new Date()), clockOffset: 0, onboarded: false })
 
 /** Moves the simulated clock `days` forward, closing any week that ended on the way. */
 function advance(s: engine.StreakState, clockOffset: number, days: number) {
@@ -72,7 +78,7 @@ const banner = (text: string, to: RoutePath | null = null): Banner => ({ id: ++b
 export const useBlumiStore = create<BlumiStore>()(
   persist(
     (set, get) => ({
-      ...seed(),
+      ...newUser(),
       reminderSet: false,
       toast: null,
       banner: null,
@@ -152,6 +158,13 @@ export const useBlumiStore = create<BlumiStore>()(
         return ROUTES.broken
       },
 
+      startStreak: () => set({ onboarded: true }),
+
+      showAsNewUser: () => {
+        set({ ...newUser(), reminderSet: false, toast: null, banner: null, redeemedIds: [] })
+        return ROUTES.home
+      },
+
       reset: () => set({ ...seed(), reminderSet: false, toast: null, banner: null, redeemedIds: [] }),
 
       // Called on startup: closes weeks that ended while the app was closed (see engine.syncWeek).
@@ -159,8 +172,8 @@ export const useBlumiStore = create<BlumiStore>()(
     }),
     {
       name: 'blumi-demo',
-      version: 5, // bump when StreakState changes shape; older saves fall back to the seed
-      partialize: (s) => ({ ...pickStreak(s), clockOffset: s.clockOffset, reminderSet: s.reminderSet }),
+      version: 6, // bump when StreakState changes shape; older saves fall back to the seed
+      partialize: (s) => ({ ...pickStreak(s), clockOffset: s.clockOffset, onboarded: s.onboarded, reminderSet: s.reminderSet }),
     },
   ),
 )

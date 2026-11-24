@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import { Screen, BlumiMascot, BlumiSays } from '../components/shell'
 import { WeekGoal } from '../components/WeekGoal'
+import { Info } from '../components/icons'
 import { useBlumiStore } from '../store/useBlumiStore'
 import { weekCompleted } from '../lib/streakEngine'
 import { WEEKLY_MIN_DAYS, multiplierFor, weekPointsFor } from '../lib/rules'
@@ -14,7 +15,9 @@ export default function Streak() {
   const left = WEEKLY_MIN_DAYS - purchaseDays.length
 
   return (
-    <Screen id="screen-streak" title="Mi racha">
+    <Screen id="screen-streak" title="Mi racha" topRight={
+      <button className="info-btn" aria-label="Cómo funciona" onClick={() => navigate(ROUTES.howItWorks)}><Info /></button>
+    }>
       <div className="stage">
         <BlumiMascot mood="happy" glow={left <= 0 ? 1.3 : weeks === 0 && purchaseDays.length === 0 ? 0.6 : 1} />
         <button className="streak-stat" onClick={() => navigate(ROUTES.progress)}>
