@@ -20,19 +20,37 @@ test('the 3rd day of the week goes to /semana-completada and credits it; a 2nd p
 
   await page.goto('/#/')
   await pay(page, 'Snack')
-  await expect(page.locator('.blumi-banner')).toHaveAccessibleName('Blumi: Hoy ya sumaste, Blumi lo tiene')
+  const celebration = page.getByRole('dialog', { name: 'Blumi: Hoy ya sumaste' })
+  await expect(celebration).toContainText('Blumi lo tiene: cada día cuenta una vez.')
+  await expect(celebration.locator('.week-day.done')).toHaveCount(3) // no new day
+  await celebration.getByRole('button', { name: 'Seguir' }).click()
+  await expect(celebration).toBeHidden()
   expect(await path(page)).toBe('/')
 })
 
-test('a counted day shows the banner, which opens /racha', async ({ page }) => {
+test('a counted day opens the Blumi celebration (animated Blumi on the navy background), "Ver mi racha" opens /racha', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await startDemo(page)
   await pay(page, 'Café')
   await presenter(page, 'Avanzar un día') // Friday
   await pay(page, 'Cine')
-  const banner = page.locator('.blumi-banner')
-  await expect(banner).toHaveAccessibleName('Blumi: ¡Sumaste hoy! Llevas 4 días')
-  await banner.click()
+  const celebration = page.getByRole('dialog', { name: 'Blumi: ¡Sumaste hoy!' })
+  await expect(celebration).toContainText('Llevas 4 días esta semana. Tu meta ya está cumplida.')
+  await expect(celebration).toHaveClass(/product/) // same background as the Blumi screens
+  await expect(celebration.locator('.week-day.done')).toHaveCount(4)
+  await celebration.getByRole('button', { name: 'Ver mi racha' }).click()
   await expect.poll(() => path(page)).toBe('/racha')
+  await expect(celebration).toBeHidden()
   await expect(page.locator('.week-day.done')).toHaveCount(4)
+})
+
+test('without reduced motion the celebration shows the animated Blumi', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await pay(page, 'Café') // new user: 1st day of the week
+  const img = page.locator('.celebration img')
+  await expect(img).toHaveJSProperty('complete', true)
+  expect(await img.evaluate((e: HTMLImageElement) => e.currentSrc)).toContain('blumi-celebra')
+  await expect(page.getByRole('dialog', { name: 'Blumi: ¡Sumaste hoy!' })).toContainText('1 de 3 días esta semana')
+  await page.close()
 })

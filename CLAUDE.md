@@ -28,6 +28,7 @@ Títulos: Space Grotesk Bold. Texto: Inter Regular.
 ## Mascota
 Blumi, llama azul con brasa-corazón. Usar `object-fit: contain`, nunca `cover`.
 Estilo: 3D liso. `blumi-happy.webp` (de `prototype/Blumi1VG.png`) y `blumi-ember-out.webp` (de `prototype/blumi-triste.png`, gris). Regenerar con `npm run assets`.
+Animado: `blumi-celebra.webp` (WebP animado con transparencia, de `prototype/blumi-celebra.gif` con el fondo gris quitado). Regenerar con `npm run assets:gif`. Se usa en la celebración después de un consumo; con reduced motion se muestra `blumi-happy.webp`.
 
 ## Pantallas
 Rutas (`src/lib/routes.ts`): `/` home (blu) · `/racha` · `/progreso` · `/nivel` · `/recompensas` · `/racha-rota` · `/semana-completada`. Atrás ("<", navegador, gesto) vuelve a la pantalla anterior y nunca sale de la app. El botón "d" abre el pago simulado.

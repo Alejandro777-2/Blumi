@@ -4,6 +4,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavig
 import { NavDirContext, Toast, type NavDir } from './components/shell'
 import { BlumiBanner } from './components/BlumiBanner'
 import { PresenterSheet } from './components/PresenterSheet'
+import { PurchaseCelebration } from './components/PurchaseCelebration'
 import { useBlumiStore } from './store/useBlumiStore'
 import { weekCompleted } from './lib/streakEngine'
 import { BASE_STATE, ROUTES } from './lib/routes'
@@ -46,6 +47,7 @@ function AppShell() {
           <div className="phone-slot" style={framed ? { width: PHONE_W * scale, height: PHONE_H * scale } : undefined}>
             <div className="phone" style={framed ? { transform: `scale(${scale})` } : undefined}>
               <AnimatedRoutes />
+              <PurchaseCelebration />
               <BlumiBanner />
               <Toast />
               <PresenterSheet />

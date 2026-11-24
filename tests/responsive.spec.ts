@@ -107,7 +107,9 @@ async function weekRow(page: Page) {
 
 async function lastReachable(page: Page) {
   const handle = await page.evaluateHandle(() => {
-    const els = document.querySelectorAll('.screen-body button, .screen-body a[href], .screen-body [role=button]')
+    // An overlay screen (Blumi's celebration) covers the route underneath: check its own buttons
+    const root = document.querySelector('.celebration') ? '.celebration' : '.screen-body'
+    const els = document.querySelectorAll(`${root} button, ${root} a[href], ${root} [role=button]`)
     return els[els.length - 1] ?? null
   })
   const el = handle.asElement()
@@ -116,8 +118,9 @@ async function lastReachable(page: Page) {
   await page.waitForTimeout(150)
   return el.evaluate((e) => {
     const r = e.getBoundingClientRect()
-    const body = e.closest('.screen-body')!.getBoundingClientRect()
-    const nav = document.querySelector('.bottomnav')?.getBoundingClientRect()
+    const body = e.closest('.screen-body, .celebration')!.getBoundingClientRect()
+    // Under an overlay (the celebration) the route's bottom nav is covered and does not limit anything
+    const nav = e.closest('.celebration') ? undefined : document.querySelector('.bottomnav')?.getBoundingClientRect()
     const limit = Math.min(nav ? nav.top : Infinity, body.bottom, innerHeight)
     const x = r.left + r.width / 2
     const y = Math.min(r.bottom - 2, limit - 2)

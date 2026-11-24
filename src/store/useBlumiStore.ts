@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import * as engine from '../lib/streakEngine'
-import { WEEKLY_MIN_DAYS } from '../lib/rules'
 import { PAY_MERCHANTS } from '../lib/mockData'
 import { demoSeed, newUserState } from '../lib/seed'
 import { DAY_MS, addDays, dayKey, dayLabel, daysBetween, formatPts } from '../lib/dates'
@@ -16,6 +15,9 @@ export const useToday = () => dayKey(simNow(useBlumiStore((s) => s.clockOffset))
 /** Notification-style banner at the top of the phone; tapping it opens `to`. */
 export interface Banner { id: number; text: string; to: RoutePath | null }
 
+/** Full-screen "Blumi celebra" after a purchase that adds a day (or one on a day that already had one). */
+export interface Celebration { id: number; kind: 'counted' | 'already'; day: string }
+
 // Actions that move the story return where the app should go next (null = stay); screens navigate.
 interface BlumiStore extends engine.StreakState {
   clockOffset: number // days the demo clock is ahead of (or behind) the real one
@@ -24,6 +26,7 @@ interface BlumiStore extends engine.StreakState {
   reminderSet: boolean
   toast: string | null
   banner: Banner | null
+  celebration: Celebration | null
   redeemedIds: string[] // rewards redeemed this session
   pay: (merchantId: string) => RoutePath | null
   advanceDay: () => RoutePath | null
@@ -34,6 +37,7 @@ interface BlumiStore extends engine.StreakState {
   showToast: (text: string) => void
   clearToast: () => void
   clearBanner: () => void
+  clearCelebration: () => void
   // Hidden presenter mode (long press on the clock, triple tap on the logo, or ?demo=1)
   presenterOpen: boolean
   setPresenterOpen: (open: boolean) => void
@@ -82,22 +86,23 @@ export const useBlumiStore = create<BlumiStore>()(
       reminderSet: false,
       toast: null,
       banner: null,
+      celebration: null,
       redeemedIds: [],
 
-      // Simulated card payment on the simulated day. Returns /semana-completada when it completes the week;
-      // otherwise Blumi answers with a banner.
+      // Simulated card payment on the simulated day. The 3rd day returns /semana-completada; a counted day (or a
+      // repeat on a day that already had one) opens Blumi's celebration; a purchase under the minimum gets a banner.
       pay: (merchantId) => {
         const merchant = PAY_MERCHANTS.find((m) => m.id === merchantId)!
         const now = simNow(get().clockOffset)
         const synced = engine.syncWeek(pickStreak(get()), now)
-        const { state, outcome } = engine.registerPurchase(synced, dayKey(now), merchant.usd)
-        const days = state.purchaseDays.length
-        const banners: Record<Exclude<engine.PurchaseOutcome, 'week-completed'>, Banner> = {
-          'below-min': banner('Compra registrada, pero no suma a tu racha'),
-          'already-today': banner('Hoy ya sumaste, Blumi lo tiene', ROUTES.streak),
-          counted: banner(`¡Sumaste hoy! ${days < WEEKLY_MIN_DAYS ? `${days} de ${WEEKLY_MIN_DAYS}` : `Llevas ${days} días`}`, ROUTES.streak),
-        }
-        set({ ...state, banner: outcome === 'week-completed' ? null : banners[outcome] })
+        const day = dayKey(now)
+        const { state, outcome } = engine.registerPurchase(synced, day, merchant.usd)
+        const celebrate = (kind: Celebration['kind']): Celebration => ({ id: ++bannerId, kind, day })
+        set({
+          ...state,
+          banner: outcome === 'below-min' ? banner('Compra registrada, pero no suma a tu racha') : null,
+          celebration: outcome === 'counted' ? celebrate('counted') : outcome === 'already-today' ? celebrate('already') : null,
+        })
         return outcome === 'week-completed' ? ROUTES.weekDone : null
       },
 
@@ -131,6 +136,7 @@ export const useBlumiStore = create<BlumiStore>()(
       showToast: (toast) => set({ toast }),
       clearToast: () => set({ toast: null }),
       clearBanner: () => set({ banner: null }),
+      clearCelebration: () => set({ celebration: null }),
 
       presenterOpen: false,
       setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
@@ -161,11 +167,11 @@ export const useBlumiStore = create<BlumiStore>()(
       startStreak: () => set({ onboarded: true }),
 
       showAsNewUser: () => {
-        set({ ...newUser(), reminderSet: false, toast: null, banner: null, redeemedIds: [] })
+        set({ ...newUser(), reminderSet: false, toast: null, banner: null, celebration: null, redeemedIds: [] })
         return ROUTES.home
       },
 
-      reset: () => set({ ...seed(), reminderSet: false, toast: null, banner: null, redeemedIds: [] }),
+      reset: () => set({ ...seed(), reminderSet: false, toast: null, banner: null, celebration: null, redeemedIds: [] }),
 
       // Called on startup: closes weeks that ended while the app was closed (see engine.syncWeek).
       syncWeek: () => set(engine.syncWeek(pickStreak(get()), simNow(get().clockOffset))),

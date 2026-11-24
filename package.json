@@ -11,6 +11,7 @@
     "test:responsive": "npm run build && playwright test responsive.spec.ts",
     "test:e2e": "npm run build && playwright test",
     "assets": "node scripts/optimize-assets.mjs",
+    "assets:gif": "node scripts/gif-to-webp.mjs",
     "qr": "node scripts/qr.mjs"
   },
   "dependencies": {

@@ -20,7 +20,7 @@ npm run test:responsive   # build + 11 viewports x 7 pantallas y comparación vi
 
 **Navegación**: rutas con hash (`#/racha`, `#/progreso`, `#/nivel`, `#/recompensas`, `#/racha-rota`, `#/semana-completada`). La flecha "<", el botón atrás del navegador y el gesto de atrás vuelven a la pantalla anterior y nunca sacan de la app. Si una ruta no corresponde al estado (por ejemplo `#/racha-rota` con la racha viva) redirige a `#/racha`.
 
-**Pagar**: el botón central **"d"** de la barra inferior abre "Pagar con Diners (simulación)" con 4 comercios aliados. Al elegir uno: "Procesando" 1 s y "Pago aprobado". Blumi responde con un banner (4 s; al tocarlo abre Mi racha). El tercer día de la semana abre "¡Semana completada!".
+**Pagar**: el botón central **"d"** de la barra inferior abre "Pagar con Diners (simulación)" con 4 comercios aliados. Al elegir uno: "Procesando" 1 s y "Pago aprobado". Si el consumo suma un día, se abre **"¡Sumaste hoy!"**: Blumi animado (el GIF sin fondo) sobre el fondo navy, estallido de chispas y la fila de la semana con el día de hoy encendiéndose; "Ver mi racha" o "Seguir". Si hoy ya había consumo: "Hoy ya sumaste". El tercer día de la semana abre "¡Semana completada!". Un consumo bajo el mínimo solo muestra un banner.
 
 **Elementos de blu**: los atajos, la tarjeta Diners, la campana, el perfil, Billetera y Más muestran "Función de la app blu actual".
 
@@ -45,7 +45,7 @@ Punto de partida: jueves; consumo el lunes y el miércoles (el martes quedó apa
 1. **Home blu** (0–8 s): "Esta es blu, igual que hoy. Lo nuevo es la tarjeta de Blumi". Tócala.
 2. **Mi racha** (8–18 s): 5 semanas, x2. La fila L–D muestra lunes y miércoles con consumo y el jueves resaltado. "Solo necesitas 3 días con consumo a la semana; el monto no importa. Al cumplir: +120 pts". Vuelve con "<".
 3. **Pagar** (18–30 s): botón **"d"** → **Café $1.75** → "Procesando" → "Pago aprobado" → **¡Semana completada! +120 pts · Racha 6 semanas**.
-4. **Un día cuenta una vez** (30–36 s): "Genial", vuelve a la home y paga otra vez → banner "Hoy ya sumaste, Blumi lo tiene".
+4. **Un día cuenta una vez** (30–36 s): "Genial", vuelve a la home y paga otra vez → Blumi celebra con "Hoy ya sumaste: cada día cuenta una vez".
 5. **Recompensas** (36–44 s): con 800 pts, el Almuerzo gratis (800), que antes estaba "casi", ya se puede canjear. Los premios de racha se desbloquean con semanas, no con monto.
 6. **Racha rota** (44–54 s): mantén el reloj (o triple tap en el logo) → **Llevar a racha rota**. Blumi se apaga, pero "Conservas tus 800 puntos": solo se reinician el multiplicador x2 y el nivel Llama. "Blumi es el ñaño que te apoya, no te castiga".
 7. **Encender de nuevo** (54–60 s): vuelve a la home con la racha lista para empezar.
@@ -98,7 +98,7 @@ src/lib/dates.ts            semanas y fechas en America/Guayaquil
 src/lib/layout.ts           breakpoints, useFitScale
 src/store/                  estado (Zustand + persist) y reloj simulado
 src/screens/                7 pantallas
-src/components/             shell, hoja de pago, banner de Blumi, modo presentador
+src/components/             shell, hoja de pago, celebración y banner de Blumi, modo presentador
 src/styles/blumi.css        CSS portado del prototipo + responsive
 prototype/                  HTML original e imágenes fuente
 tests/                      Playwright: navegación, pago, presentador, consistencia, responsive

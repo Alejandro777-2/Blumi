@@ -43,12 +43,17 @@ export async function startDemo(page: Page, path: string = ROUTES.home) {
 const PATHS: Record<(typeof SCREENS)[number], string> = {
   home: ROUTES.home, streak: ROUTES.streak, progress: ROUTES.progress, level: ROUTES.level,
   rewards: ROUTES.rewards, broken: ROUTES.broken, weekDone: ROUTES.weekDone, howItWorks: ROUTES.howItWorks,
+  celebration: ROUTES.home,
 }
 
 /** Opens a screen. Story screens start from the demo; Semana completada and Racha rota are reached by acting;
- *  Cómo funciona is the first-visit onboarding of a new user. */
+ *  Cómo funciona is the first-visit onboarding of a new user; the celebration follows a new user's first purchase. */
 export async function openScreen(page: Page, id: (typeof SCREENS)[number]) {
-  if (id === 'howItWorks') {
+  if (id === 'celebration') {
+    await page.goto(`/#${ROUTES.home}`)
+    await pay(page, 'Café')
+    await expect(page.locator('.celebration')).toBeVisible()
+  } else if (id === 'howItWorks') {
     await page.goto(`/#${ROUTES.home}`)
     await page.locator('.blumi-card').click()
   } else if (id === 'weekDone') {
